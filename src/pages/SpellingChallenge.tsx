@@ -4,6 +4,7 @@ import { WordArt } from '../components/Illustrations';
 import { useSpell } from '../context/SpellContext';
 import { CATEGORY_COLORS } from '../data/words';
 import { dayLabel } from '../data/schedule';
+import { HINTED_REPLIES, RIGHT_REPLIES, WRONG_REPLIES, pickOne } from '../speech/replies';
 import { cantonese, speakSequence, stopSpeech } from '../speech/speak';
 import { CHILDREN, type ChildId, type Word } from '../types';
 
@@ -78,6 +79,10 @@ export function SpellingChallenge({
   const [highlight, setHighlight] = useState<number | 'blend' | null>(null);
   const [celebration, setCelebration] = useState<string | null>(null);
   const checking = useRef(false);
+  const lastWrong = useRef<string | undefined>(undefined);
+  const lastRight = useRef<(typeof RIGHT_REPLIES)[number] | undefined>(undefined);
+  const lastHinted = useRef<string | undefined>(undefined);
+  const [spoken, setSpoken] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => stopSpeech(), []);
@@ -225,41 +230,48 @@ export function SpellingChallenge({
 
     if (answer !== word.english) {
       markNeedsPractice(childId, word.id);
+      const line = pickOne(WRONG_REPLIES, lastWrong.current);
+      lastWrong.current = line;
+      const first = word.english[0] ?? '';
+      setSpoken(line);
       setPhase('wrong');
-      setMessage('差一點點！沒關係，再試一次。這個字先放進特訓清單。');
-      speakSequence([cantonese('冇問題，再試一次！你做得好好呀！')]);
+      setMessage(`${line} 小提示：開頭字母是 ${first}。這個字先放進特訓清單。`);
+      speakSequence([cantonese(line)]);
       return;
     }
 
     if (board.hinted) {
       markNeedsPractice(childId, word.id);
+      const line = pickOne(HINTED_REPLIES, lastHinted.current);
+      lastHinted.current = line;
+      setSpoken(line);
       setPhase('hinted-win');
       setMessage(`${name} 拼對了！這次用了提示，所以先放進特訓清單。按「重新開始」，不用提示再拼對，才算記住。`);
-      speakSequence([cantonese('拼啱咗！今次用咗提示，我哋再練一次，今次唔好用提示。')]);
+      speakSequence([cantonese(line)]);
       return;
     }
 
+    const cheer = pickOne(RIGHT_REPLIES, lastRight.current);
+    lastRight.current = cheer;
+    const cheerLine = cheer(name);
+
     if (practice) {
       markRemembered(childId, word.id);
+      setSpoken(cheerLine);
       setPhase('win');
-      setMessage(`太棒了 ${name}！不用提示就拼對了！練習不會加金幣。`);
-      speakSequence([
-        cantonese(`好叻呀 ${name}！你拼啱咗！`),
-        { text: 'Well done!', lang: 'en-US', rate: 0.95 },
-      ]);
+      setMessage(`${cheerLine} 練習不會加金幣。`);
+      speakSequence([cantonese(cheerLine), { text: 'Well done!', lang: 'en-US', rate: 0.95 }]);
       return;
     }
 
     const result = awardDailyClean(childId, word.id, playDate);
     if (result.type === 'awarded') {
-      const praise = `好叻呀 ${name}！你啱咗！你贏到 ${result.coinsWon} 個金幣，而家一共有 ${result.total} 個。`;
+      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣，而家一共有 ${result.total} 個。`;
+      setSpoken(praise);
       setCelebration(praise);
       setPhase('win');
       setMessage(praise);
-      speakSequence([
-        cantonese(praise),
-        { text: 'Great job!', lang: 'en-US', rate: 0.95 },
-      ]);
+      speakSequence([cantonese(praise), { text: 'Great job!', lang: 'en-US', rate: 0.95 }]);
       return;
     }
     setMessage(dayName === '今天' ? '今日金幣已經拿過了，再練習不會再加金幣。' : '這一天的金幣已經拿過了，再練習不會再加金幣。');
@@ -419,7 +431,7 @@ export function SpellingChallenge({
       {showPhonics && (
         <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={listen} />
       )}
-      <p className={`feedback feedback-${phase}`} aria-live="polite" data-testid="spell-feedback">
+      <p className={`feedback feedback-${phase}`} aria-live="polite" data-testid="spell-feedback" data-spoken={spoken}>
         {message || '點字母放進格子，或者用鍵盤打字，然後按衝線。'}
       </p>
       <div className="actions">

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { AppHeader } from '../components/Chrome';
 import { PitHelmet, RaceCar, TurboMark } from '../components/Graphics';
 import { useSpell } from '../context/SpellContext';
-import { CHILDREN } from '../types';
 
 export function HomePage() {
   const { data } = useSpell();
@@ -24,14 +23,14 @@ export function HomePage() {
         </section>
         <section className="profile-grid">
           <Link to="/darren" className="profile-card darren">
-            <RaceCar body={CHILDREN.darren.color} number="1" />
+            <RaceCar driver="darren" />
             <p className="kicker">1 號車手</p>
             <h2>Darren</h2>
             <p className="coin-line">金幣 {data.children.darren.coins}</p>
             <span className="btn btn-blue">進入賽道</span>
           </Link>
           <Link to="/jasper" className="profile-card jasper">
-            <RaceCar body={CHILDREN.jasper.color} number="2" />
+            <RaceCar driver="jasper" />
             <p className="kicker">2 號車手</p>
             <h2>Jasper</h2>
             <p className="coin-line">金幣 {data.children.jasper.coins}</p>

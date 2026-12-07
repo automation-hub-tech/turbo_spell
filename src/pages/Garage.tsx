@@ -102,9 +102,8 @@ export function Garage({
           ) : (
             <ul className="word-chips">
               {remembered.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} data-testid="remembered-word">
                   <span>{item.display}</span>
-                  <small>{item.chinese}</small>
                 </li>
               ))}
             </ul>

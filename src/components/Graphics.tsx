@@ -1,13 +1,30 @@
 const ink = '#1a1208';
 
 export function TurboMark({ size = 74 }: { size?: number }) {
+  const squares = [];
+  for (let row = 0; row < 3; row += 1) {
+    for (let col = 0; col < 4; col += 1) {
+      squares.push(
+        <rect
+          key={`${row}-${col}`}
+          x={22 + col * 6}
+          y={14 + row * 6}
+          width="6"
+          height="6"
+          fill={(row + col) % 2 === 0 ? ink : '#fff'}
+        />,
+      );
+    }
+  }
   return (
     <svg className="turbo-mark" width={size} height={size} viewBox="0 0 80 80" aria-hidden="true">
-      <circle cx="40" cy="40" r="36" fill="#ffd000" stroke={ink} strokeWidth="4" />
-      <path d="M12 18h14v14H12zm14 14h14v14H26zM40 18h14v14H40zM12 46h14v14H12z" fill={ink} />
-      <path d="M18 52a22 22 0 0 1 44 0" fill="none" stroke="#e10600" strokeWidth="6" strokeLinecap="round" />
-      <path d="M40 52 L57 36" stroke={ink} strokeWidth="4" strokeLinecap="round" />
-      <circle cx="40" cy="52" r="4.5" fill="#e10600" stroke={ink} strokeWidth="2" />
+      <circle cx="40" cy="40" r="37" fill={ink} />
+      <circle cx="40" cy="40" r="33" fill="#ffd000" />
+      <rect x="16" y="14" width="4" height="24" rx="1.2" fill={ink} />
+      {squares}
+      <path d="M22 58a18 18 0 0 1 36 0" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+      <path d="M40 58 L55 42" stroke="#e10600" strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="40" cy="58" r="4.5" fill="#e10600" stroke={ink} strokeWidth="2" />
     </svg>
   );
 }
@@ -25,35 +42,41 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
   );
 }
 
-export function RaceCar({
-  body,
-  number,
-  numberFill = '#fff',
-}: {
-  body: string;
-  number: string;
-  numberFill?: string;
-}) {
+export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
+  const papaya = driver === 'darren';
+  const body = papaya ? '#ff8000' : '#e7edf2';
+  const accent = papaya ? '#1a1208' : '#14b8a6';
+  const rim = papaya ? '#ffd000' : '#14b8a6';
+  const number = papaya ? '1' : '2';
   return (
-    <svg className="race-car" viewBox="0 0 280 150" aria-hidden="true">
-      <path d="M8 96 H40" stroke={ink} strokeWidth="6" strokeLinecap="round" />
-      <path d="M8 112 H28" stroke={ink} strokeWidth="6" strokeLinecap="round" />
-      <rect x="48" y="78" width="196" height="40" rx="16" fill={body} stroke={ink} strokeWidth="5" />
-      <path d="M92 78 L118 42 H176 L208 78" fill={body} stroke={ink} strokeWidth="5" strokeLinejoin="round" />
-      <rect x="124" y="50" width="40" height="22" rx="4" fill="#dff3ff" stroke={ink} strokeWidth="4" />
-      <circle cx="98" cy="120" r="20" fill="#222" stroke={ink} strokeWidth="5" />
-      <circle cx="198" cy="120" r="20" fill="#222" stroke={ink} strokeWidth="5" />
-      <circle cx="98" cy="120" r="7" fill="#ffd000" />
-      <circle cx="198" cy="120" r="7" fill="#ffd000" />
-      <text
-        x="150"
-        y="106"
-        textAnchor="middle"
-        fontSize="28"
-        fontWeight="700"
-        fill={numberFill}
+    <svg className="race-car" viewBox="0 0 320 150" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的銀色賽車'}>
+      <ellipse cx="168" cy="136" rx="118" ry="7" fill="#1a1208" opacity="0.12" />
+      <path d="M36 52 h42 v8 H52 l8 16 H40 Z" fill={accent} stroke={ink} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M46 76 h16 v14 H46 Z" fill={body} stroke={ink} strokeWidth="4" />
+      <circle cx="92" cy="114" r="26" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="92" cy="114" r="11" fill={rim} stroke={ink} strokeWidth="3" />
+      <circle cx="236" cy="116" r="22" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="236" cy="116" r="9" fill={rim} stroke={ink} strokeWidth="3" />
+      <path
+        d="M78 92c28-24 78-30 118-22l62 16 16 12-28 10-148 6c-22-2-32-10-20-22z"
+        fill={body}
         stroke={ink}
-        strokeWidth="2"
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+      <path d="M108 98h108" stroke={accent} strokeWidth="7" strokeLinecap="round" />
+      <path d="M138 86l22-30h28l16 30z" fill={body} stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M154 70h32l10 16h-50z" fill="#1a1208" />
+      <path d="M146 86c10-28 48-30 62 2" fill="none" stroke={ink} strokeWidth="4" />
+      <path d="M248 102h52v8h-40l-8 12h-14z" fill={accent} stroke={ink} strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="128" cy="100" r="13" fill="#fff" stroke={ink} strokeWidth="3" />
+      <text
+        x="128"
+        y="108"
+        textAnchor="middle"
+        fontSize="16"
+        fontWeight="700"
+        fill={ink}
         fontFamily="Fredoka, sans-serif"
       >
         {number}
