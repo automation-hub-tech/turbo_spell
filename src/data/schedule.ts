@@ -34,6 +34,29 @@ export function hkDateTimeLabel(instant: string | Date): string {
   return `${get('year')}年${Number(get('month'))}月${Number(get('day'))}日 ${get('hour')}:${get('minute')}:${get('second')}（香港時間）`;
 }
 
+export function hkNowInput(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Hong_Kong',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
+}
+
+/** Treat a datetime-local value as Hong Kong wall time. */
+export function hkInputToIso(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00${HK_OFFSET}`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
 export function formatHKDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
   return `${year}年${Number(month)}月${Number(day)}日`;

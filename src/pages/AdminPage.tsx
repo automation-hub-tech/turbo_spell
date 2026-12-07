@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppHeader } from '../components/Chrome';
+import { LogRedemption } from '../components/LogRedemption';
 import { useSpell } from '../context/SpellContext';
-import { DESSERT_ICONS } from '../data/desserts';
-import { newId, wordsForStatus } from '../data/repository';
+import { wordsForStatus } from '../data/repository';
 import { SCHEDULE_START, addDays, formatHKDate, hkDateTimeLabel, isIsoDate, wordForDate } from '../data/schedule';
 import { STARTER_CATEGORIES } from '../data/words';
 import { ILLUSTRATION_KEYS } from '../components/Illustrations';
-import { CHILDREN, type ChildId, type Dessert, type PhonicsChunk, type Word } from '../types';
+import { CHILDREN, type ChildId, type PhonicsChunk, type Word } from '../types';
 
-type AdminTab = 'coins' | 'words' | 'desserts' | 'racers';
+type AdminTab = 'coins' | 'words' | 'racers';
 
 export function AdminPage() {
   const [tab, setTab] = useState<AdminTab>('coins');
@@ -21,7 +21,7 @@ export function AdminPage() {
             <p className="kicker">家長維修站</p>
             <h1>賽道設定</h1>
             <p className="lede">
-              這裡可以改金幣、單字和甜品，也可以看 Darren 和 Jasper 的成績。小朋友的畫面沒有密碼。
+              這裡可以改金幣和單字，也可以看 Darren 和 Jasper 的成績，並記低兌換。
             </p>
             <AnchorLine />
           </div>
@@ -31,7 +31,6 @@ export function AdminPage() {
             [
               ['coins', '金幣設定'],
               ['words', '單字庫'],
-              ['desserts', '甜品'],
               ['racers', '車手成績'],
             ] as const
           ).map(([id, label]) => (
@@ -42,7 +41,6 @@ export function AdminPage() {
         </nav>
         {tab === 'coins' && <CoinSettings />}
         {tab === 'words' && <WordBank />}
-        {tab === 'desserts' && <DessertShop />}
         {tab === 'racers' && <RacerDesk />}
         <p className="rule">
           家長須知：金幣、單字進度、每日完成和兌換紀錄都保存在這部瀏覽器裡（localStorage）。清除網站資料或換瀏覽器會重來。沒有帳號密碼，也不會上傳。
@@ -539,159 +537,6 @@ function WordForm({
   );
 }
 
-function DessertShop() {
-  const { data, saveDessert, deleteDessert } = useSpell();
-  const [editing, setEditing] = useState<string | 'new' | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
-
-  const save = (dessert: Dessert, isNew: boolean) => {
-    saveDessert(dessert, isNew);
-    setEditing(null);
-  };
-
-  return (
-    <section className="panel">
-      <h2>甜品店</h2>
-      <button className="btn btn-green" type="button" onClick={() => setEditing('new')}>
-        新增甜品
-      </button>
-      {editing === 'new' && (
-        <DessertForm
-          initial={{ id: '', nameZh: '', nameEn: '', price: 5, icon: 'treat' }}
-          isNew
-          onCancel={() => setEditing(null)}
-          onSave={(dessert) => save(dessert, true)}
-        />
-      )}
-      <ul className="word-admin-list">
-        {data.settings.desserts.map((dessert) => (
-          <li key={dessert.id}>
-            <div className="word-admin-row">
-              <div>
-                <strong>
-                  {dessert.nameZh} {dessert.nameEn}
-                </strong>
-                <span>{dessert.price} 金幣</span>
-              </div>
-              <div className="row-actions">
-                <button className="btn btn-blue" type="button" onClick={() => setEditing(dessert.id)}>
-                  編輯
-                </button>
-                <button className="btn btn-orange" type="button" onClick={() => setPendingDelete(dessert.id)}>
-                  刪除
-                </button>
-              </div>
-            </div>
-            {pendingDelete === dessert.id && (
-              <div className="confirm-box">
-                <p>確定刪除 {dessert.nameZh}？舊的兌換紀錄仍會留下名字。</p>
-                <button
-                  className="btn btn-red"
-                  type="button"
-                  onClick={() => {
-                    deleteDessert(dessert.id);
-                    setPendingDelete(null);
-                  }}
-                >
-                  確定刪除
-                </button>
-                <button className="btn btn-ghost" type="button" onClick={() => setPendingDelete(null)}>
-                  取消
-                </button>
-              </div>
-            )}
-            {editing === dessert.id && (
-              <DessertForm
-                initial={dessert}
-                isNew={false}
-                onCancel={() => setEditing(null)}
-                onSave={(next) => save(next, false)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function DessertForm({
-  initial,
-  isNew,
-  onSave,
-  onCancel,
-}: {
-  initial: Dessert;
-  isNew: boolean;
-  onSave: (dessert: Dessert) => void;
-  onCancel: () => void;
-}) {
-  const [draft, setDraft] = useState(initial);
-  const [error, setError] = useState('');
-  return (
-    <form
-      className="editor"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!draft.nameZh.trim() || !draft.nameEn.trim()) {
-          setError('中文名和英文名都要填。');
-          return;
-        }
-        const price = Math.round(Number(draft.price));
-        if (!Number.isFinite(price) || price < 1) {
-          setError('價錢最少是 1 個金幣。');
-          return;
-        }
-        onSave({
-          ...draft,
-          id: isNew ? newId('dessert') : draft.id,
-          nameZh: draft.nameZh.trim(),
-          nameEn: draft.nameEn.trim(),
-          price,
-        });
-      }}
-    >
-      <div className="inline-fields">
-        <label className="field">
-          中文名
-          <input value={draft.nameZh} onChange={(event) => setDraft({ ...draft, nameZh: event.target.value })} />
-        </label>
-        <label className="field">
-          英文名
-          <input value={draft.nameEn} onChange={(event) => setDraft({ ...draft, nameEn: event.target.value })} />
-        </label>
-        <label className="field">
-          價錢
-          <input
-            inputMode="numeric"
-            value={draft.price}
-            onChange={(event) => setDraft({ ...draft, price: Number(event.target.value.replace(/[^\d]/g, '')) || 0 })}
-          />
-        </label>
-        <label className="field">
-          圖示
-          <select value={draft.icon} onChange={(event) => setDraft({ ...draft, icon: event.target.value })}>
-            {DESSERT_ICONS.map((icon) => (
-              <option key={icon} value={icon}>
-                {icon}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {error && <p className="feedback feedback-wrong">{error}</p>}
-      <div className="actions">
-        <button className="btn btn-green" type="submit">
-          儲存甜品
-        </button>
-        <button className="btn btn-ghost" type="button" onClick={onCancel}>
-          取消
-        </button>
-      </div>
-    </form>
-  );
-}
-
 function RacerDesk() {
   const { data, today, adjustCoins, resetChild } = useSpell();
   const [amounts, setAmounts] = useState<Record<ChildId, string>>({ darren: '5', jasper: '5' });
@@ -790,6 +635,8 @@ function RacerDesk() {
                   重置進度
                 </button>
               )}
+              <h4>記低兌換</h4>
+              <LogRedemption childId={id} />
               <h4>兌換紀錄</h4>
               {child.redemptions.length === 0 ? (
                 <p className="empty">沒有紀錄。</p>
@@ -797,10 +644,8 @@ function RacerDesk() {
                 <ul className="history">
                   {child.redemptions.map((entry) => (
                     <li key={entry.id}>
-                      <strong>
-                        {entry.nameZh} {entry.nameEn}
-                      </strong>
-                      <span>{entry.price} 金幣</span>
+                      <strong>{entry.nameZh}</strong>
+                      {entry.price > 0 && <span>{entry.price} 金幣</span>}
                       <time dateTime={entry.at}>{hkDateTimeLabel(entry.at)}</time>
                     </li>
                   ))}

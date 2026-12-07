@@ -50,29 +50,28 @@ export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const number = papaya ? '1' : '2';
   return (
     <svg className="race-car" viewBox="0 0 320 150" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的銀色賽車'}>
-      <ellipse cx="168" cy="136" rx="118" ry="7" fill="#1a1208" opacity="0.12" />
-      <path d="M36 52 h42 v8 H52 l8 16 H40 Z" fill={accent} stroke={ink} strokeWidth="4" strokeLinejoin="round" />
-      <path d="M46 76 h16 v14 H46 Z" fill={body} stroke={ink} strokeWidth="4" />
-      <circle cx="92" cy="114" r="26" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="92" cy="114" r="11" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="236" cy="116" r="22" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="236" cy="116" r="9" fill={rim} stroke={ink} strokeWidth="3" />
+      <ellipse cx="160" cy="132" rx="110" ry="8" fill="#1a1208" opacity="0.12" />
+      <circle cx="116" cy="122" r="18" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="116" cy="122" r="7" fill={rim} stroke={ink} strokeWidth="3" />
+      <circle cx="214" cy="122" r="15" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="214" cy="122" r="6" fill={rim} stroke={ink} strokeWidth="3" />
       <path
-        d="M78 92c28-24 78-30 118-22l62 16 16 12-28 10-148 6c-22-2-32-10-20-22z"
+        d="M108 120
+           L228 122
+           C258 122 272 106 246 94
+           C208 72 150 70 114 88
+           C84 102 78 120 108 120Z"
         fill={body}
         stroke={ink}
         strokeWidth="5"
         strokeLinejoin="round"
       />
-      <path d="M108 98h108" stroke={accent} strokeWidth="7" strokeLinecap="round" />
-      <path d="M138 86l22-30h28l16 30z" fill={body} stroke={ink} strokeWidth="5" strokeLinejoin="round" />
-      <path d="M154 70h32l10 16h-50z" fill="#1a1208" />
-      <path d="M146 86c10-28 48-30 62 2" fill="none" stroke={ink} strokeWidth="4" />
-      <path d="M248 102h52v8h-40l-8 12h-14z" fill={accent} stroke={ink} strokeWidth="4" strokeLinejoin="round" />
-      <circle cx="128" cy="100" r="13" fill="#fff" stroke={ink} strokeWidth="3" />
+      <path d="M176 108 H214" stroke={accent} strokeWidth="7" strokeLinecap="round" />
+      <path d="M186 98c6-12 22-12 28 0" fill="#1a1208" />
+      <circle cx="164" cy="108" r="11" fill="#fff" stroke={ink} strokeWidth="3" />
       <text
-        x="128"
-        y="108"
+        x="164"
+        y="113"
         textAnchor="middle"
         fontSize="16"
         fontWeight="700"

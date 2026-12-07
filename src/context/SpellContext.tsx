@@ -27,6 +27,7 @@ type SpellContextValue = {
   markRemembered: (childId: ChildId, wordId: string) => void;
   markNeedsPractice: (childId: ChildId, wordId: string) => void;
   redeem: (childId: ChildId, dessertId: string) => RedeemResult;
+  logRedemption: (childId: ChildId, name: string, atIso: string) => string | null;
   setCoinsPerCorrect: (value: number) => void;
   saveWord: (word: Word, isNew: boolean) => string | null;
   deleteWord: (id: string) => string | null;
@@ -184,6 +185,35 @@ export function SpellProvider({ children }: { children: ReactNode }) {
           },
         });
         return { ok: true, nameZh: dessert.nameZh, nameEn: dessert.nameEn, price: dessert.price, total };
+      },
+      logRedemption(childId, name, atIso) {
+        const trimmed = name.trim().slice(0, 40);
+        if (!trimmed) return '請寫甜品名字。';
+        const at = new Date(atIso);
+        if (Number.isNaN(at.getTime())) return '請揀一個日期和時間。';
+        const prev = dataRef.current;
+        const child = prev.children[childId];
+        commit({
+          ...prev,
+          children: {
+            ...prev.children,
+            [childId]: {
+              ...child,
+              redemptions: [
+                {
+                  id: newId('redeem'),
+                  dessertId: 'manual',
+                  nameZh: trimmed,
+                  nameEn: '',
+                  price: 0,
+                  at: at.toISOString(),
+                },
+                ...child.redemptions,
+              ],
+            },
+          },
+        });
+        return null;
       },
       setCoinsPerCorrect(amount) {
         const prev = dataRef.current;

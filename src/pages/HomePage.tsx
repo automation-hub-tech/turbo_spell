@@ -13,12 +13,10 @@ export function HomePage() {
         <section className="hero">
           <TurboMark size={92} />
           <div>
-            <p className="kicker">賽車英語練習</p>
             <h1>
               Turbo Spell
               <span>極速拼字王</span>
             </h1>
-            <p className="lede">歡迎來到賽道！Darren、Jasper，點一輛賽車就出發。不用密碼。</p>
           </div>
         </section>
         <section className="profile-grid">
@@ -40,7 +38,7 @@ export function HomePage() {
             <PitHelmet />
             <p className="kicker">家長專用</p>
             <h2>Admin 維修站</h2>
-            <p className="coin-line">單字、金幣、甜品</p>
+            <p className="coin-line">單字、金幣、紀錄</p>
             <span className="btn btn-yellow">進入維修站</span>
           </Link>
         </section>
