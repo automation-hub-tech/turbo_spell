@@ -39,6 +39,13 @@ export function formatHKDate(isoDate: string): string {
   return `${year}年${Number(month)}月${Number(day)}日`;
 }
 
+/** Kid-facing day name: 今天, 昨天, or a calendar date. */
+export function dayLabel(isoDate: string, today: string): string {
+  if (isoDate === today) return '今天';
+  if (addDays(today, -1) === isoDate) return '昨天';
+  return formatHKDate(isoDate);
+}
+
 export function daysFromStart(isoDate: string): number {
   const start = Date.parse(`${SCHEDULE_START}T00:00:00${HK_OFFSET}`);
   const current = Date.parse(`${isoDate}T00:00:00${HK_OFFSET}`);

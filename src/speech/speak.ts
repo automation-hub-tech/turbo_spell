@@ -2,25 +2,62 @@ export type SpeechPart = {
   text: string;
   lang: string;
   rate?: number;
+  pitch?: number;
   onStart?: () => void;
 };
 
+/** Cheerful Cantonese defaults. English lines stay on en-US. */
+export const CANTONESE_LANG = 'zh-HK';
+export const CANTONESE_RATE = 1.02;
+export const CANTONESE_PITCH = 1.24;
+
+export function cantonese(text: string, onStart?: () => void): SpeechPart {
+  return {
+    text,
+    lang: CANTONESE_LANG,
+    rate: CANTONESE_RATE,
+    pitch: CANTONESE_PITCH,
+    onStart,
+  };
+}
+
 let generation = 0;
+
+function isCantoneseVoice(voice: SpeechSynthesisVoice): boolean {
+  const lang = voice.lang.toLowerCase().replaceAll('_', '-');
+  const name = voice.name.toLowerCase();
+  return (
+    lang === 'zh-hk' ||
+    lang.startsWith('zh-hk-') ||
+    lang.includes('yue') ||
+    /cantonese|hong kong|guangdong|廣東話|廣東|粵語|粵/.test(name)
+  );
+}
+
+/** Kid-friendly Cantonese first (Sinji, Tracy). Never a Mandarin voice. */
+function cantoneseScore(voice: SpeechSynthesisVoice): number {
+  const name = voice.name.toLowerCase();
+  let score = 0;
+  if (/sinji|sin-ji|sin ji/.test(name)) score += 80;
+  if (/tracy/.test(name)) score += 60;
+  if (/child|kid|girl|female|女/.test(name)) score += 25;
+  if (/google/.test(name)) score += 10;
+  if (/danny|male|男/.test(name)) score -= 8;
+  if (voice.localService) score += 3;
+  return score;
+}
 
 function pickVoice(lang: string): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return null;
-  const want = lang.toLowerCase();
-  const exact = voices.find((voice) => voice.lang.toLowerCase() === want);
-  if (exact) return exact;
+  const want = lang.toLowerCase().replaceAll('_', '-');
   if (want.startsWith('zh')) {
-    return (
-      voices.find((voice) => /zh[-_]hk/i.test(voice.lang)) ??
-      voices.find((voice) => /zh[-_]tw/i.test(voice.lang)) ??
-      voices.find((voice) => voice.lang.toLowerCase().startsWith('zh')) ??
-      null
-    );
+    const cantonese = voices.filter(isCantoneseVoice);
+    if (cantonese.length === 0) return null;
+    return cantonese.sort((a, b) => cantoneseScore(b) - cantoneseScore(a))[0] ?? null;
   }
+  const exact = voices.find((voice) => voice.lang.toLowerCase().replaceAll('_', '-') === want);
+  if (exact) return exact;
   const prefix = want.split('-')[0] ?? want;
   return voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix)) ?? null;
 }
@@ -87,12 +124,12 @@ export function speakSequence(parts: SpeechPart[], onDone?: () => void): void {
   try {
     spoken.forEach((part, index) => {
       const utterance = new SpeechSynthesisUtterance(part.text);
-      utterance.lang = part.lang;
       const chinese = part.lang.toLowerCase().startsWith('zh');
-      utterance.rate = part.rate ?? (chinese ? 0.92 : 0.8);
-      utterance.pitch = chinese ? 1.02 : 1.06;
+      utterance.lang = chinese ? CANTONESE_LANG : part.lang;
+      utterance.rate = part.rate ?? (chinese ? CANTONESE_RATE : 0.84);
+      utterance.pitch = part.pitch ?? (chinese ? CANTONESE_PITCH : 1.06);
       utterance.volume = 1;
-      const voice = pickVoice(part.lang);
+      const voice = pickVoice(utterance.lang);
       if (voice) utterance.voice = voice;
       utterance.onstart = () => {
         if (token !== generation) return;

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { normalizeAppData, STORAGE_KEY, emptyChild, newId, spellRepository } from '../data/repository';
-import { hkToday, wordForDate } from '../data/schedule';
+import { SCHEDULE_START, hkToday, isIsoDate, wordForDate } from '../data/schedule';
 import type { AppData, ChildId, Dessert, Word, WordStatus } from '../types';
 
 export type AwardResult =
@@ -23,7 +23,7 @@ type SpellContextValue = {
   data: AppData;
   today: string;
   todayWord: Word | null;
-  awardDailyClean: (childId: ChildId, wordId: string) => AwardResult;
+  awardDailyClean: (childId: ChildId, wordId: string, date: string) => AwardResult;
   markRemembered: (childId: ChildId, wordId: string) => void;
   markNeedsPractice: (childId: ChildId, wordId: string) => void;
   redeem: (childId: ChildId, dessertId: string) => RedeemResult;
@@ -106,12 +106,16 @@ export function SpellProvider({ children }: { children: ReactNode }) {
       data,
       today,
       todayWord,
-      awardDailyClean(childId, wordId) {
+      awardDailyClean(childId, wordId, date) {
         const prev = dataRef.current;
         const child = prev.children[childId];
-        const date = hkToday();
-        const existing = child.dailyCompletions[date];
-        if (existing?.rewarded && existing.wordId === wordId) {
+        const calendarToday = hkToday();
+        const target = isIsoDate(date) ? date : calendarToday;
+        if (target < SCHEDULE_START || target > calendarToday) {
+          return { type: 'already', coinsWon: 0, total: child.coins };
+        }
+        const existing = child.dailyCompletions[target];
+        if (existing?.rewarded) {
           return { type: 'already', coinsWon: existing.coinsAwarded, total: child.coins };
         }
         const coinsWon = prev.settings.coinsPerCorrect;
@@ -126,7 +130,7 @@ export function SpellProvider({ children }: { children: ReactNode }) {
               coins: total,
               dailyCompletions: {
                 ...child.dailyCompletions,
-                [date]: {
+                [target]: {
                   wordId,
                   rewarded: true,
                   coinsAwarded: coinsWon,

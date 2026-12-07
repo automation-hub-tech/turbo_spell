@@ -64,9 +64,10 @@ h3 { font-size: 1.45rem; margin-bottom: 0.35rem; }
   text-decoration: none;
   min-width: 0;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+.brand-en, .brand-zh { white-space: nowrap; }
 .brand-en { font-size: 1.35rem; font-weight: 700; }
-.brand-zh { font-size: 1.05rem; font-weight: 700; }
+.brand-zh { font-size: 1.15rem; font-weight: 700; }
 .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .coin-pill, .who-pill {
   display: inline-flex;
@@ -118,6 +119,12 @@ button:disabled {
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+.slot:disabled {
+  opacity: 1;
+  cursor: default;
+  color: inherit;
+  box-shadow: inset 0 0 0 3px #ffe08a, 3px 3px 0 var(--ink);
 }
 :focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 
@@ -223,7 +230,7 @@ button:disabled {
   text-align: center;
   margin: 0 0 8px;
 }
-.today-summary, .spell-target, .tip { text-align: center; font-size: 1.2rem; }
+.today-summary, .spell-target, .tip { text-align: center; font-size: 1.2rem; text-wrap: pretty; }
 .today-summary {
   font-weight: 700;
   background: #fff3bf;
@@ -239,6 +246,15 @@ button:disabled {
   border-radius: 16px;
   padding: 10px 12px;
 }
+button.tip-button {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.tip-button span { display: block; margin-top: 4px; font-size: 0.95rem; }
 
 .phonics {
   display: flex;
@@ -250,6 +266,12 @@ button:disabled {
 }
 .phonics-piece { display: inline-flex; align-items: center; gap: 8px; }
 .phonics-dash, .phonics-arrow { font-size: 2rem; font-weight: 700; }
+button.phonics-chunk {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
 .phonics-chunk {
   min-width: 64px;
   min-height: 64px;
@@ -280,25 +302,41 @@ button:disabled {
   align-items: center;
   margin-bottom: 12px;
 }
+.spell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+.spell-stack .mode-switch,
+.spell-stack .actions,
+.spell-stack .feedback,
+.spell-stack .rule { margin: 0; }
 .mode-switch { display: flex; gap: 10px; margin: 12px 0; }
-.mode-switch .btn { flex: 1; }
+.mode-switch .btn { flex: 1 1 0; min-width: 0; }
 .slots {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  overflow-x: auto;
-  padding: 8px 2px 12px;
+  width: 100%;
+  overflow: visible;
+  padding: 2px 0;
 }
 .slot {
-  flex: 0 0 auto;
-  width: clamp(52px, 12vw, 78px);
-  height: clamp(68px, 14vw, 92px);
+  flex: 1 1 58px;
+  max-width: 78px;
+  min-width: 52px;
+  width: auto;
+  height: 76px;
   border-radius: 16px;
-  border: 4px dashed var(--ink);
+  border: 4px solid var(--ink);
   background: #fff;
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
   font-weight: 700;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: inset 0 0 0 3px #ffe08a, 3px 3px 0 var(--ink);
 }
 .slot.ghost { color: rgba(26, 18, 8, 0.28); }
 .slot.bad { background: #ffe3e3; }
@@ -328,28 +366,46 @@ button:disabled {
   font-weight: 700;
   box-shadow: 3px 3px 0 #000;
 }
-.keyboard-label {
-  display: grid;
+.keyboard-box {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.keyboard-caption {
+  margin: 0;
   font-weight: 700;
-  font-size: 1.2rem;
-  margin: 8px 0;
+  font-size: 1.15rem;
+  text-align: center;
 }
 .spell-input {
-  min-height: 84px;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 72px;
+  margin: 0;
+  padding: 8px 12px;
+  box-sizing: border-box;
   border-radius: 18px;
   border: 4px solid var(--ink);
-  font-size: 2.4rem;
+  font-size: 1.8rem;
+  line-height: 1.2;
   font-weight: 700;
   text-align: center;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   background: #fff;
 }
 .feedback {
+  position: static;
+  width: 100%;
   min-height: 3.2rem;
+  margin: 0;
   border-radius: 16px;
   padding: 12px 14px;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  line-height: 1.45;
   font-weight: 700;
   background: #fff;
   border: 3px solid var(--ink);
@@ -523,10 +579,66 @@ input::placeholder { color: #8a7560; opacity: 1; }
   75% { transform: translateX(8px); }
 }
 
+.date-rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.date-rail > .btn { min-height: 56px; padding: 8px 12px; box-shadow: 3px 3px 0 var(--ink); }
+.date-rail-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.date-rail-label small {
+  background: #d3f9d8;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 0.9rem;
+}
+.date-rail-label .btn { min-height: 44px; padding: 6px 12px; font-size: 1rem; box-shadow: 3px 3px 0 var(--ink); }
+
 @media (max-width: 860px) {
   .profile-grid, .shop-grid, .list-grid, .racer-grid, .challenge-head { grid-template-columns: 1fr; }
   .art-small { margin: 0 auto; }
-  .topbar { align-items: flex-start; }
+  .topbar { flex-wrap: wrap; align-items: center; row-gap: 8px; }
+  .brand { flex: 1 1 12.5rem; min-width: 12.5rem; }
+  .turbo-mark { width: 56px; height: 56px; }
+  .brand-en { font-size: 1.2rem; }
+  .brand-zh { font-size: 1.12rem; }
+  .top-actions { flex: 1 1 auto; margin-left: auto; }
+  .top-actions .btn { min-height: 48px; padding: 8px 12px; font-size: 1rem; box-shadow: 3px 3px 0 var(--ink); }
+  .coin-pill, .who-pill { min-height: 48px; font-size: 1.15rem; }
+}
+@media (max-width: 520px) {
+  .page { width: min(1120px, calc(100% - 16px)); padding-top: 12px; }
+  .panel { padding: 14px 12px; overflow: visible; }
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    gap: 8px;
+  }
+  .slot {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 64px;
+  }
+  .spell-stack .actions { flex-direction: column; }
+  .spell-stack .actions .btn,
+  .actions .btn { width: 100%; flex: none; }
+  .wheel { width: 100%; box-sizing: border-box; padding: 16px 10px 18px; }
+  .tile { width: 64px; height: 64px; font-size: 1.7rem; }
+  .date-rail > .btn { padding: 8px 10px; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
 import { CATEGORY_COLORS } from '../data/words';
-import { formatHKDate } from '../data/schedule';
-import { speakSequence, stopSpeech } from '../speech/speak';
+import { speakSequence, stopSpeech, cantonese, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
 
 export function TodayTrack({
   word,
-  today,
+  dateLabel,
+  completed,
   onStartSpell,
 }: {
   word: Word | null;
-  today: string;
+  dateLabel: string;
+  completed: boolean;
   onStartSpell: () => void;
 }) {
   const [highlight, setHighlight] = useState<number | 'blend' | null>(null);
@@ -29,13 +30,40 @@ export function TodayTrack({
     );
   }
 
-  const speakWord = () => {
+  const finishSpeech = () => {
+    setBusy(null);
+    setHighlight(null);
+  };
+
+  const speakEnglish = (andTip: boolean) => {
     setBusy('word');
     setHighlight('blend');
-    speakSequence([{ text: word.english, lang: 'en-US', rate: 0.84, onStart: () => setHighlight('blend') }], () => {
-      setBusy(null);
-      setHighlight(null);
-    });
+    const parts: SpeechPart[] = [
+      { text: word.english, lang: 'en-US', rate: 0.84, onStart: () => setHighlight('blend') },
+    ];
+    if (andTip && word.tip) parts.push(cantonese(word.tip));
+    speakSequence(parts, finishSpeech);
+  };
+
+  const speakChunk = (index: number) => {
+    const chunk = word.phonics[index];
+    if (!chunk) return;
+    setBusy('phonics');
+    setHighlight(index);
+    if (chunk.silent || !chunk.speak.trim()) {
+      speakSequence([cantonese('這個字母不發音。', () => setHighlight(index))], finishSpeech);
+      return;
+    }
+    speakSequence(
+      [{ text: chunk.speak, lang: 'en-US', rate: 0.72, pitch: 1.08, onStart: () => setHighlight(index) }],
+      finishSpeech,
+    );
+  };
+
+  const speakTip = () => {
+    if (!word.tip) return;
+    setBusy('word');
+    speakSequence([cantonese(word.tip)], finishSpeech);
   };
 
   const speakPhonics = () => {
@@ -67,8 +95,9 @@ export function TodayTrack({
       <p className="kicker">第一關</p>
       <h2>今日單字賽道</h2>
       <p className="today-summary" data-testid="today-summary">
-        香港今天：{formatHKDate(today)} · {word.display} · {word.chinese}
+        {dateLabel} · {word.display} · {word.chinese}
       </p>
+      {completed && <p className="tip">這一天已經完成，再拼不會再加金幣。</p>}
       <div className="art-frame">
         <WordArt illustration={word.illustration} title={`${word.chinese}的圖畫`} />
       </div>
@@ -89,10 +118,15 @@ export function TodayTrack({
           <span>複數 {word.plural}</span>
         </p>
       )}
-      <PhonicsBar word={word} highlight={highlight} />
-      {word.tip && <p className="tip">{word.tip}</p>}
+      <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={() => speakEnglish(false)} />
+      {word.tip && (
+        <button className="tip tip-button" type="button" onClick={speakTip}>
+          小提示：{word.tip}
+          <span>點一下聽廣東話</span>
+        </button>
+      )}
       <div className="actions">
-        <button className="btn btn-yellow btn-xl" type="button" onClick={speakWord} disabled={busy === 'word'}>
+        <button className="btn btn-yellow btn-xl" type="button" onClick={() => speakEnglish(true)} disabled={busy === 'word'}>
           {busy === 'word' ? '朗讀中…' : '朗讀單字'}
         </button>
         <button className="btn btn-blue btn-xl" type="button" onClick={speakPhonics} disabled={busy === 'phonics'}>

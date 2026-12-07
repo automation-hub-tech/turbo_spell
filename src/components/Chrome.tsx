@@ -47,26 +47,40 @@ export function AppHeader({ who }: { who?: ChildId | 'admin' }) {
 export function PhonicsBar({
   word,
   highlight,
+  onChunk,
+  onBlend,
 }: {
   word: Word;
   highlight: number | 'blend' | null;
+  onChunk?: (index: number) => void;
+  onBlend?: () => void;
 }) {
   return (
     <div className="phonics" aria-label="自然發音">
       {word.phonics.map((chunk, index) => (
         <span className="phonics-piece" key={`${chunk.grapheme}-${index}`}>
           {index > 0 && <span className="phonics-dash">-</span>}
-          <span className={highlight === index ? 'phonics-chunk on' : 'phonics-chunk'}>
+          <button
+            type="button"
+            className={highlight === index ? 'phonics-chunk on' : 'phonics-chunk'}
+            onClick={() => onChunk?.(index)}
+            aria-label={chunk.silent ? `${chunk.grapheme}，這個字母不發音` : `讀 ${chunk.grapheme}`}
+          >
             {chunk.silent ? <s>{chunk.grapheme}</s> : chunk.grapheme}
-          </span>
+          </button>
         </span>
       ))}
       <span className="phonics-arrow" aria-hidden="true">
         →
       </span>
-      <span className={highlight === 'blend' ? 'phonics-chunk blend on' : 'phonics-chunk blend'}>
+      <button
+        type="button"
+        className={highlight === 'blend' ? 'phonics-chunk blend on' : 'phonics-chunk blend'}
+        onClick={() => onBlend?.()}
+        aria-label={`讀 ${word.english}`}
+      >
         {word.english}
-      </span>
+      </button>
     </div>
   );
 }
