@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { SCHEDULE_START, wordForDate } from '../src/data/schedule.ts';
+import { SEED_WORDS } from '../src/data/words.ts';
+
+const first = wordForDate(SCHEDULE_START, SEED_WORDS, {});
+assert.equal(first?.id, 'hand');
+assert.equal(first?.display, 'Hand / Hands');
+assert.equal(first?.chinese, '手');
+assert.equal(first?.english, 'hand');
+
+const second = wordForDate('2026-12-08', SEED_WORDS, {});
+assert.equal(second?.id, 'head');
+
+const overridden = wordForDate(SCHEDULE_START, SEED_WORDS, { '2026-12-07': 'nose' });
+assert.equal(overridden?.id, 'nose');
+
+const before = wordForDate('2026-12-06', SEED_WORDS, {});
+assert.equal(before?.id, 'hand');
+
+assert.ok(SEED_WORDS.length >= 28, `expected several weeks of words, got ${SEED_WORDS.length}`);
+assert.equal(SEED_WORDS[0]?.category, '身體部位');
+
+console.log(`schedule ok: ${SCHEDULE_START} = ${first?.display} (${first?.chinese}), ${SEED_WORDS.length} words`);

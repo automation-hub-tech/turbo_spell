@@ -1,0 +1,453 @@
+import { useEffect, useRef, useState } from 'react';
+import { Celebration, PhonicsBar } from '../components/Chrome';
+import { WordArt } from '../components/Illustrations';
+import { useSpell } from '../context/SpellContext';
+import { CATEGORY_COLORS } from '../data/words';
+import { speakSequence, stopSpeech } from '../speech/speak';
+import { CHILDREN, type ChildId, type Word } from '../types';
+
+type Tile = { id: string; letter: string; distractor: boolean };
+type Board = {
+  pool: Tile[];
+  placed: Tile[];
+  input: string;
+  hinted: boolean;
+  hintLevel: number;
+};
+type Phase = 'play' | 'short' | 'wrong' | 'hinted-win' | 'win';
+
+function shuffle<T>(items: T[]): T[] {
+  const next = [...items];
+  for (let index = next.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    const current = next[index];
+    next[index] = next[swap] as T;
+    next[swap] = current as T;
+  }
+  return next;
+}
+
+function makeTiles(english: string): Tile[] {
+  const letters = english.split('');
+  const used = new Set(letters);
+  const pool = shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter((letter) => !used.has(letter)));
+  const distractors = pool.slice(0, Math.min(3, pool.length));
+  return shuffle([
+    ...letters.map((letter, index) => ({ id: `L${index}-${letter}`, letter, distractor: false })),
+    ...distractors.map((letter, index) => ({ id: `D${index}-${letter}`, letter, distractor: true })),
+  ]);
+}
+
+function freshBoard(english: string): Board {
+  return { pool: makeTiles(english), placed: [], input: '', hinted: false, hintLevel: 0 };
+}
+
+export function SpellingChallenge({
+  childId,
+  wordIds,
+  practice,
+  title,
+  onExitPractice,
+  onPracticeWord,
+  onGoGarage,
+}: {
+  childId: ChildId;
+  wordIds: string[];
+  practice: boolean;
+  title?: string;
+  onExitPractice?: () => void;
+  onPracticeWord?: (wordId: string) => void;
+  onGoGarage?: () => void;
+}) {
+  const { data, today, awardDailyClean, markRemembered, markNeedsPractice } = useSpell();
+  const child = data.children[childId];
+  const name = CHILDREN[childId].name;
+  const words = wordIds
+    .map((id) => data.settings.words.find((item) => item.id === id))
+    .filter((item): item is Word => Boolean(item));
+  const [index, setIndex] = useState(0);
+  const word = words[index] ?? null;
+  const [mode, setMode] = useState<'tiles' | 'keyboard'>('tiles');
+  const [boardFor, setBoardFor] = useState(word?.id ?? '');
+  const [board, setBoard] = useState<Board>(() => freshBoard(word?.english ?? 'a'));
+  const [phase, setPhase] = useState<Phase>('play');
+  const [message, setMessage] = useState('');
+  const [highlight, setHighlight] = useState<number | 'blend' | null>(null);
+  const [celebration, setCelebration] = useState<string | null>(null);
+  const checking = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => stopSpeech(), []);
+  useEffect(() => {
+    if (mode === 'keyboard') inputRef.current?.focus();
+  }, [mode, word?.id]);
+
+  if (word && word.id !== boardFor) {
+    setBoardFor(word.id);
+    setBoard(freshBoard(word.english));
+    setMode('tiles');
+    setPhase('play');
+    setMessage('');
+    setHighlight(null);
+  }
+
+  if (!word || word.id !== boardFor) {
+    return (
+      <section className="panel">
+        <h2>拼字大挑戰</h2>
+        <p className="empty">{words.length === 0 ? '這個清單還沒有單字。' : '下一題準備中…'}</p>
+      </section>
+    );
+  }
+
+  const completion = child.dailyCompletions[today];
+  const locked = !practice && completion?.rewarded === true && completion.wordId === word.id;
+  const answer = mode === 'keyboard' ? board.input : board.placed.map((tile) => tile.letter).join('');
+  const showPhonics = board.hintLevel >= 2;
+
+  const update = (next: Board) => {
+    setBoard(next);
+    if (phase === 'wrong' || phase === 'short' || phase === 'hinted-win') setPhase('play');
+  };
+
+  const placeTile = (tile: Tile) => {
+    if (board.placed.length >= word.english.length) return;
+    update({
+      ...board,
+      placed: [...board.placed, tile],
+      pool: board.pool.filter((item) => item.id !== tile.id),
+    });
+  };
+
+  const removeAt = (slot: number) => {
+    const tile = board.placed[slot];
+    if (!tile) return;
+    update({
+      ...board,
+      placed: board.placed.filter((_, item) => item !== slot),
+      pool: [...board.pool, tile],
+    });
+  };
+
+  const clearLetters = () => {
+    update({ ...board, placed: [], pool: [...board.pool, ...board.placed], input: '' });
+  };
+
+  const restart = () => {
+    setBoard(freshBoard(word.english));
+    setPhase('play');
+    setMessage('重新開始了。這一次還沒有用提示。');
+    setHighlight(null);
+  };
+
+  const giveHint = () => {
+    const nextLevel = Math.min(3, board.hintLevel + 1);
+    if (nextLevel === 1) {
+      const letter = word.english[0] ?? '';
+      const all = [...board.pool, ...board.placed];
+      const match =
+        all.find((tile) => tile.letter === letter && !tile.distractor) ??
+        all.find((tile) => tile.letter === letter);
+      const keep = board.placed[0]?.letter === letter;
+      setBoard({
+        ...board,
+        hinted: true,
+        hintLevel: 1,
+        placed: keep ? board.placed : match ? [match] : [],
+        pool: keep ? board.pool : all.filter((tile) => tile.id !== match?.id),
+        input: board.input.startsWith(letter) ? board.input : letter,
+      });
+      setMessage('第一個字母放好了。用了提示，這一次拼對也不會算已記住。');
+      speakSequence([{ text: '看看第一個字母，慢慢來。', lang: 'zh-HK', rate: 0.95 }]);
+    } else if (nextLevel === 2) {
+      const chunkIndex = word.phonics.findIndex((chunk) => !chunk.silent && chunk.speak.trim());
+      setBoard({ ...board, hinted: true, hintLevel: 2 });
+      setHighlight(chunkIndex >= 0 ? chunkIndex : 0);
+      setMessage('看看發音的第一段。用了提示，要再試一次不用提示才算記住。');
+      const chunk = word.phonics[chunkIndex];
+      speakSequence([
+        { text: '聽聽這一段。', lang: 'zh-HK', rate: 0.95 },
+        { text: chunk?.speak || word.english, lang: 'en-US', rate: 0.75, onStart: () => setHighlight(chunkIndex) },
+      ]);
+    } else {
+      setBoard({ ...board, hinted: true, hintLevel: 3 });
+      setMessage('淡淡的字母是答案影子。這一次仍然不算記住，也不會有金幣。');
+      speakSequence([{ text: '字母影子出來了，試著自己放一次。', lang: 'zh-HK', rate: 0.95 }]);
+    }
+    setPhase('play');
+  };
+
+  const listen = () => {
+    speakSequence([{ text: word.english, lang: 'en-US', rate: 0.84 }]);
+  };
+
+  const switchMode = (next: 'tiles' | 'keyboard') => {
+    setMode(next);
+    setBoard({
+      ...freshBoard(word.english),
+      hinted: board.hinted,
+      hintLevel: board.hintLevel,
+    });
+    setMessage(next === 'keyboard' ? '換成鍵盤了。字母已清空。' : '換成字母輪了。字母已清空。');
+  };
+
+  const check = () => {
+    if (checking.current) return;
+    checking.current = true;
+    window.setTimeout(() => {
+      checking.current = false;
+    }, 250);
+
+    if (answer.length < word.english.length) {
+      setPhase('short');
+      setMessage('還沒拼完喔，每個格子都放上字母再衝線。');
+      speakSequence([{ text: '還沒拼完喔，繼續加油！', lang: 'zh-HK', rate: 0.95 }]);
+      return;
+    }
+
+    if (answer !== word.english) {
+      markNeedsPractice(childId, word.id);
+      setPhase('wrong');
+      setMessage('差一點點！沒關係，再試一次。這個字先放進特訓清單。');
+      speakSequence([{ text: '沒關係，再試一次！你做得很棒！', lang: 'zh-HK', rate: 0.95 }]);
+      return;
+    }
+
+    if (board.hinted) {
+      markNeedsPractice(childId, word.id);
+      setPhase('hinted-win');
+      setMessage(`${name} 拼對了！這次用了提示，所以先放進特訓清單。按「重新開始」，不用提示再拼對，才算記住。`);
+      speakSequence([{ text: '拼對了！這次用了提示，我們再練一次不用提示的。', lang: 'zh-HK', rate: 0.95 }]);
+      return;
+    }
+
+    if (practice) {
+      markRemembered(childId, word.id);
+      setPhase('win');
+      setMessage(`太棒了 ${name}！不用提示就拼對了！練習不會加金幣。`);
+      speakSequence([
+        { text: `太棒了 ${name}！你拼對了！`, lang: 'zh-HK', rate: 0.92 },
+        { text: 'Well done!', lang: 'en-US', rate: 0.95 },
+      ]);
+      return;
+    }
+
+    const result = awardDailyClean(childId, word.id);
+    if (result.type === 'awarded') {
+      const praise = `太棒了 ${name}！答對了！你獲得了 ${result.coinsWon} 個金幣，現在共有 ${result.total} 個金幣！`;
+      setCelebration(praise);
+      setPhase('win');
+      setMessage(praise);
+      speakSequence([
+        { text: praise, lang: 'zh-HK', rate: 0.92 },
+        { text: 'Great job!', lang: 'en-US', rate: 0.95 },
+      ]);
+      return;
+    }
+    setMessage('今日金幣已經拿過了，再練習不會再加金幣。');
+    setPhase('win');
+  };
+
+  const slots = Math.max(word.english.length, answer.length);
+  const shake = phase === 'wrong' || phase === 'short';
+
+  if (locked) {
+    return (
+      <section className="panel">
+        {celebration && (
+          <Celebration
+            title="衝過終點！"
+            message={celebration}
+            actionLabel="看我的成績"
+            onClose={() => setCelebration(null)}
+          />
+        )}
+        <p className="kicker">今日完成</p>
+        <h2>今日賽道已衝線！</h2>
+        <div className="lock-banner" data-testid="locked-daily">
+          <WordArt illustration={word.illustration} title={`${word.chinese}的圖畫`} />
+          <h3 className="word-display">{word.display}</h3>
+          <p className="chinese-display">{word.chinese}</p>
+          <p>
+            {name} 已記住這個字，獲得了 {completion?.coinsAwarded ?? 0} 個金幣。再練不會再加金幣。
+          </p>
+        </div>
+        <div className="actions">
+          {onPracticeWord && (
+            <button className="btn btn-blue btn-xl" type="button" onClick={() => onPracticeWord(word.id)}>
+              再練一次（不加金幣）
+            </button>
+          )}
+          {onGoGarage && (
+            <button className="btn btn-yellow btn-xl" type="button" onClick={onGoGarage}>
+              去我的車庫
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="panel">
+      <p className="kicker">{practice ? '練習模式 · 不加金幣' : '第二關'}</p>
+      <h2>{practice ? title ?? '拼字練習' : '拼字大挑戰'}</h2>
+      {practice && (
+        <p className="practice-banner" data-testid="practice-banner">
+          第 {index + 1} 題，共 {words.length} 題
+          {onExitPractice && (
+            <button className="btn btn-ghost" type="button" onClick={onExitPractice}>
+              回到今日單字
+            </button>
+          )}
+        </p>
+      )}
+      <div className="challenge-head">
+        <div className="art-frame art-small">
+          <WordArt illustration={word.illustration} title={`${word.chinese}的圖畫`} />
+        </div>
+        <div>
+          <p className="category-chip" style={{ background: CATEGORY_COLORS[word.category] ?? '#e7e5e4' }}>
+            {word.category}
+          </p>
+          <p className="chinese-display">{word.chinese}</p>
+          <p className="spell-target">聽聲音，拼出英文。圖畫和中文可以看。</p>
+        </div>
+      </div>
+      <button className="btn btn-red btn-xl btn-block" type="button" onClick={listen}>
+        聽發音拼字
+      </button>
+      <div className="mode-switch" role="group" aria-label="拼字方式">
+        <button
+          className={mode === 'tiles' ? 'btn btn-yellow on' : 'btn btn-ghost'}
+          type="button"
+          aria-pressed={mode === 'tiles'}
+          onClick={() => switchMode('tiles')}
+        >
+          字母輪
+        </button>
+        <button
+          className={mode === 'keyboard' ? 'btn btn-yellow on' : 'btn btn-ghost'}
+          type="button"
+          aria-pressed={mode === 'keyboard'}
+          onClick={() => switchMode('keyboard')}
+        >
+          鍵盤輸入
+        </button>
+      </div>
+      <div className={shake ? 'slots shake' : 'slots'} data-testid="letter-slots">
+        {Array.from({ length: slots }, (_, slot) => {
+          const typed = answer[slot] ?? '';
+          const ghost = !typed && board.hintLevel >= 3 ? (word.english[slot] ?? '') : '';
+          const extra = slot >= word.english.length;
+          return (
+            <button
+              key={slot}
+              type="button"
+              className={extra ? 'slot bad' : ghost ? 'slot ghost' : 'slot'}
+              onClick={() => mode === 'tiles' && removeAt(slot)}
+              disabled={mode !== 'tiles' || !board.placed[slot]}
+              aria-label={`第 ${slot + 1} 格 ${typed || ghost || '空'}`}
+            >
+              {typed || ghost}
+            </button>
+          );
+        })}
+      </div>
+      {mode === 'tiles' ? (
+        <div className="wheel" data-testid="letter-wheel">
+          {board.pool.map((tile) => (
+            <button
+              key={tile.id}
+              type="button"
+              className="tile"
+              onClick={() => placeTile(tile)}
+              aria-label={`字母 ${tile.letter}`}
+            >
+              {tile.letter}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <label className="keyboard-label">
+          用鍵盤打出這個字
+          <input
+            ref={inputRef}
+            className="spell-input"
+            value={board.input}
+            autoCapitalize="none"
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            inputMode="text"
+            aria-label="鍵盤拼字"
+            onChange={(event) =>
+              update({
+                ...board,
+                input: event.target.value.toLowerCase().replace(/[^a-z]/g, '').slice(0, 20),
+              })
+            }
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                check();
+              }
+            }}
+          />
+        </label>
+      )}
+      {showPhonics && <PhonicsBar word={word} highlight={highlight} />}
+      <p className={`feedback feedback-${phase}`} aria-live="polite" data-testid="spell-feedback">
+        {message || '點字母放進格子，或者用鍵盤打字，然後按衝線。'}
+      </p>
+      <div className="actions">
+        <button
+          className="btn btn-ghost"
+          type="button"
+          onClick={() => {
+            if (mode === 'tiles') removeAt(board.placed.length - 1);
+            else update({ ...board, input: board.input.slice(0, -1) });
+          }}
+          disabled={mode === 'tiles' ? board.placed.length === 0 : board.input.length === 0}
+        >
+          刪除
+        </button>
+        <button className="btn btn-ghost" type="button" onClick={clearLetters}>
+          清空
+        </button>
+        <button className="btn btn-green btn-xl" type="button" onClick={check} data-testid="check-answer">
+          衝線
+        </button>
+      </div>
+      <div className="actions">
+        <button className="btn btn-orange" type="button" onClick={giveHint} disabled={board.hintLevel >= 3}>
+          {board.hintLevel === 0 ? '提示一下' : board.hintLevel === 1 ? '再提示（看發音）' : board.hintLevel === 2 ? '再提示（字母影子）' : '提示用完了'}
+        </button>
+        <button className="btn btn-ghost" type="button" onClick={restart}>
+          重新開始
+        </button>
+      </div>
+      <p className="rule">
+        不用提示，自己拼對，就可以拿到 {data.settings.coinsPerCorrect} 個金幣，並放進已記住。用了提示再拼對，會去特訓清單。不小心按了提示，可以按「重新開始」。格子沒填滿就衝線，只會提醒你，不會記入未記住。
+      </p>
+      {phase === 'win' && practice && (
+        <div className="actions">
+          <button className="btn btn-yellow btn-xl" type="button" onClick={restart}>
+            再練這一題
+          </button>
+          {index < words.length - 1 ? (
+            <button className="btn btn-blue btn-xl" type="button" onClick={() => setIndex((value) => value + 1)}>
+              下一題
+            </button>
+          ) : (
+            onGoGarage && (
+              <button className="btn btn-green btn-xl" type="button" onClick={onGoGarage}>
+                練習完成，回車庫
+              </button>
+            )
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

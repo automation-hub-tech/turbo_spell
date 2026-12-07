@@ -1,0 +1,276 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { normalizeAppData, STORAGE_KEY, emptyChild, newId, spellRepository } from '../data/repository';
+import { hkToday, wordForDate } from '../data/schedule';
+import type { AppData, ChildId, Dessert, Word, WordStatus } from '../types';
+
+export type AwardResult =
+  | { type: 'awarded'; coinsWon: number; total: number }
+  | { type: 'already'; coinsWon: number; total: number };
+
+export type RedeemResult =
+  | { ok: true; nameZh: string; nameEn: string; price: number; total: number }
+  | { ok: false; reason: string };
+
+type SpellContextValue = {
+  data: AppData;
+  today: string;
+  todayWord: Word | null;
+  awardDailyClean: (childId: ChildId, wordId: string) => AwardResult;
+  markRemembered: (childId: ChildId, wordId: string) => void;
+  markNeedsPractice: (childId: ChildId, wordId: string) => void;
+  redeem: (childId: ChildId, dessertId: string) => RedeemResult;
+  setCoinsPerCorrect: (value: number) => void;
+  saveWord: (word: Word, isNew: boolean) => string | null;
+  deleteWord: (id: string) => string | null;
+  moveWord: (id: string, direction: -1 | 1) => void;
+  setDateOverride: (date: string, wordId: string | null) => void;
+  saveDessert: (dessert: Dessert, isNew: boolean) => void;
+  deleteDessert: (id: string) => void;
+  adjustCoins: (childId: ChildId, delta: number) => number;
+  resetChild: (childId: ChildId) => void;
+};
+
+const SpellContext = createContext<SpellContextValue | null>(null);
+
+function withStatus(data: AppData, childId: ChildId, wordId: string, status: WordStatus): AppData {
+  const child = data.children[childId];
+  return {
+    ...data,
+    children: {
+      ...data.children,
+      [childId]: {
+        ...child,
+        wordProgress: {
+          ...child.wordProgress,
+          [wordId]: { status, updatedAt: new Date().toISOString() },
+        },
+      },
+    },
+  };
+}
+
+export function SpellProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<AppData>(() => spellRepository.load());
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const [today, setToday] = useState(() => hkToday());
+
+  const commit = (next: AppData) => {
+    dataRef.current = next;
+    setData(next);
+  };
+
+  useEffect(() => {
+    spellRepository.save(data);
+  }, [data]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setToday((current) => {
+        const next = hkToday();
+        return next === current ? current : next;
+      });
+    }, 30_000);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      try {
+        const next = normalizeAppData(JSON.parse(event.newValue) as unknown);
+        dataRef.current = next;
+        setData(next);
+      } catch {
+        /* Ignore unreadable snapshots from another tab. */
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const todayWord = useMemo(
+    () => wordForDate(today, data.settings.words, data.settings.dateOverrides),
+    [today, data.settings.words, data.settings.dateOverrides],
+  );
+
+  const value = useMemo<SpellContextValue>(() => {
+    return {
+      data,
+      today,
+      todayWord,
+      awardDailyClean(childId, wordId) {
+        const prev = dataRef.current;
+        const child = prev.children[childId];
+        const date = hkToday();
+        const existing = child.dailyCompletions[date];
+        if (existing?.rewarded && existing.wordId === wordId) {
+          return { type: 'already', coinsWon: existing.coinsAwarded, total: child.coins };
+        }
+        const coinsWon = prev.settings.coinsPerCorrect;
+        const total = child.coins + coinsWon;
+        const completedAt = new Date().toISOString();
+        commit({
+          ...prev,
+          children: {
+            ...prev.children,
+            [childId]: {
+              ...child,
+              coins: total,
+              dailyCompletions: {
+                ...child.dailyCompletions,
+                [date]: {
+                  wordId,
+                  rewarded: true,
+                  coinsAwarded: coinsWon,
+                  clean: true,
+                  completedAt,
+                },
+              },
+              wordProgress: {
+                ...child.wordProgress,
+                [wordId]: { status: 'remembered', updatedAt: completedAt },
+              },
+            },
+          },
+        });
+        return { type: 'awarded', coinsWon, total };
+      },
+      markRemembered(childId, wordId) {
+        commit(withStatus(dataRef.current, childId, wordId, 'remembered'));
+      },
+      markNeedsPractice(childId, wordId) {
+        commit(withStatus(dataRef.current, childId, wordId, 'needs-practice'));
+      },
+      redeem(childId, dessertId) {
+        const prev = dataRef.current;
+        const dessert = prev.settings.desserts.find((item) => item.id === dessertId);
+        const child = prev.children[childId];
+        if (!dessert) return { ok: false, reason: '找不到這款甜品。' };
+        if (child.coins < dessert.price) {
+          return { ok: false, reason: `還差 ${dessert.price - child.coins} 個金幣。` };
+        }
+        const total = child.coins - dessert.price;
+        commit({
+          ...prev,
+          children: {
+            ...prev.children,
+            [childId]: {
+              ...child,
+              coins: total,
+              redemptions: [
+                {
+                  id: newId('redeem'),
+                  dessertId: dessert.id,
+                  nameZh: dessert.nameZh,
+                  nameEn: dessert.nameEn,
+                  price: dessert.price,
+                  at: new Date().toISOString(),
+                },
+                ...child.redemptions,
+              ],
+            },
+          },
+        });
+        return { ok: true, nameZh: dessert.nameZh, nameEn: dessert.nameEn, price: dessert.price, total };
+      },
+      setCoinsPerCorrect(amount) {
+        const prev = dataRef.current;
+        const coinsPerCorrect = Math.min(99, Math.max(0, Math.round(amount)));
+        commit({ ...prev, settings: { ...prev.settings, coinsPerCorrect } });
+      },
+      saveWord(word, isNew) {
+        const prev = dataRef.current;
+        if (isNew && prev.settings.words.some((item) => item.id === word.id)) {
+          return '這個編號已經用過，請再儲存一次。';
+        }
+        const words = isNew
+          ? [...prev.settings.words, word]
+          : prev.settings.words.map((item) => (item.id === word.id ? word : item));
+        if (!isNew && !prev.settings.words.some((item) => item.id === word.id)) {
+          return '找不到這個單字。';
+        }
+        commit({ ...prev, settings: { ...prev.settings, words } });
+        return null;
+      },
+      deleteWord(id) {
+        const prev = dataRef.current;
+        if (prev.settings.words.length <= 1) return '至少要留一個單字，賽道才有得跑。';
+        const words = prev.settings.words.filter((item) => item.id !== id);
+        const dateOverrides = Object.fromEntries(
+          Object.entries(prev.settings.dateOverrides).filter(([, wordId]) => wordId !== id),
+        );
+        commit({ ...prev, settings: { ...prev.settings, words, dateOverrides } });
+        return null;
+      },
+      moveWord(id, direction) {
+        const prev = dataRef.current;
+        const words = [...prev.settings.words];
+        const index = words.findIndex((item) => item.id === id);
+        const next = index + direction;
+        if (index < 0 || next < 0 || next >= words.length) return;
+        const [item] = words.splice(index, 1);
+        if (!item) return;
+        words.splice(next, 0, item);
+        commit({ ...prev, settings: { ...prev.settings, words } });
+      },
+      setDateOverride(date, wordId) {
+        const prev = dataRef.current;
+        const dateOverrides = { ...prev.settings.dateOverrides };
+        if (!wordId) delete dateOverrides[date];
+        else dateOverrides[date] = wordId;
+        commit({ ...prev, settings: { ...prev.settings, dateOverrides } });
+      },
+      saveDessert(dessert, isNew) {
+        const prev = dataRef.current;
+        const desserts = isNew
+          ? [...prev.settings.desserts, dessert]
+          : prev.settings.desserts.map((item) => (item.id === dessert.id ? dessert : item));
+        commit({ ...prev, settings: { ...prev.settings, desserts } });
+      },
+      deleteDessert(id) {
+        const prev = dataRef.current;
+        commit({
+          ...prev,
+          settings: {
+            ...prev.settings,
+            desserts: prev.settings.desserts.filter((item) => item.id !== id),
+          },
+        });
+      },
+      adjustCoins(childId, delta) {
+        const prev = dataRef.current;
+        const child = prev.children[childId];
+        const coins = Math.max(0, child.coins + Math.round(delta));
+        commit({
+          ...prev,
+          children: { ...prev.children, [childId]: { ...child, coins } },
+        });
+        return coins;
+      },
+      resetChild(childId) {
+        const prev = dataRef.current;
+        commit({
+          ...prev,
+          children: { ...prev.children, [childId]: emptyChild() },
+        });
+      },
+    };
+    // commit closes over stable setData and dataRef. data/today refresh the snapshot fields.
+  }, [data, today, todayWord]);
+
+  return <SpellContext.Provider value={value}>{children}</SpellContext.Provider>;
+}
+
+export function useSpell(): SpellContextValue {
+  const context = useContext(SpellContext);
+  if (!context) throw new Error('useSpell must be used within SpellProvider');
+  return context;
+}
