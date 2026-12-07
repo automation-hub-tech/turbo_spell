@@ -64,7 +64,7 @@ export function PhonicsBar({
             type="button"
             className={highlight === index ? 'phonics-chunk on' : 'phonics-chunk'}
             onClick={() => onChunk?.(index)}
-            aria-label={chunk.silent ? `${chunk.grapheme}，這個字母不發音` : `讀 ${chunk.grapheme}`}
+            aria-label={chunk.silent ? `${chunk.grapheme}，呢個字母唔發音` : `讀 ${chunk.grapheme}`}
           >
             {chunk.silent ? <s>{chunk.grapheme}</s> : chunk.grapheme}
           </button>

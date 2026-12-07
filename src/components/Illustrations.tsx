@@ -21,14 +21,14 @@ function stroke(width = 5) {
 
 const hand: Art = ({ title }) => (
   <Frame title={title} bg="#ffe8d2">
-    <g fill={skin} {...stroke()}>
-      <rect x="96" y="28" width="22" height="62" rx="11" />
-      <rect x="120" y="18" width="22" height="74" rx="11" />
-      <rect x="144" y="28" width="22" height="64" rx="11" />
-      <rect x="166" y="42" width="20" height="50" rx="10" />
-      <path d="M78 96c-18 10-28 32-18 50 8 16 28 20 44 16l86 6c20 2 34-12 32-30-2-20-18-32-38-34H108c-12 0-22 2-30-8z" />
-      <path d="M64 118c-16 4-24 20-16 32 8 12 24 12 34 4" />
-    </g>
+    <path
+      fill={skin}
+      stroke={ink}
+      strokeWidth="6"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      d="M88 168c-24-4-34-28-26-48 6-14 18-18 26-12l2-20c2-16 20-18 24-2l2 18 4-42c2-16 22-18 26-2l-2 42 4-36c2-14 20-14 22 2l-2 34 8-24c4-14 22-10 22 6l-12 32c16 8 24 26 16 44-8 20-30 32-54 32z"
+    />
   </Frame>
 );
 
@@ -83,31 +83,53 @@ const mouth: Art = ({ title }) => (
 
 const arm: Art = ({ title }) => (
   <Frame title={title} bg="#e8fff1">
-    <path d="M54 150c20-70 40-78 62-40 10 18 28 18 40 4 18-22 48-10 52 16 4 28-20 40-40 28-16-10-22-8-30 8-14 28-58 30-84-16z" fill={skin} {...stroke(6)} />
-    <circle cx="168" cy="78" r="22" fill={skin} {...stroke()} />
+    <rect x="22" y="78" width="46" height="44" rx="14" fill="#4dabf7" {...stroke(6)} />
+    <rect x="58" y="86" width="72" height="28" rx="14" fill={skin} {...stroke(6)} />
+    <path
+      fill={skin}
+      stroke={ink}
+      strokeWidth="6"
+      strokeLinejoin="round"
+      d="M124 82h28c16 0 28 12 28 26v6c0 14-12 24-26 24h-24c-8 0-14-8-12-16l4-10c-10 2-16-8-12-16 4-8 8-14 14-14z"
+    />
   </Frame>
 );
 
 const leg: Art = ({ title }) => (
   <Frame title={title} bg="#e7f8ff">
-    <path d="M96 28h40c8 0 12 8 10 16l-8 78h-44L86 44c-2-8 2-16 10-16z" fill="#4dabf7" {...stroke(6)} />
-    <rect x="86" y="112" width="62" height="28" rx="12" fill={skin} {...stroke()} />
-    <rect x="78" y="132" width="78" height="28" rx="12" fill="#ffd43b" {...stroke()} />
+    <path
+      fill={skin}
+      stroke={ink}
+      strokeWidth="6"
+      strokeLinejoin="round"
+      d="M98 28h44v92c0 8 10 14 22 16 12 8 14 26 2 34H76c-12-8-10-26 4-34 12-4 18-10 18-18V28z"
+    />
+    <path d="M98 28h44v26H98z" fill="#4dabf7" {...stroke(6)} />
   </Frame>
 );
 
 const foot: Art = ({ title }) => (
   <Frame title={title} bg="#fff4d6">
-    <path d="M52 112c8-28 40-40 70-28 18 8 40 6 62 18 16 10 22 28 10 40-18 18-120 28-150 8-14-10-8-28 8-38z" fill={skin} {...stroke(6)} />
-    <path d="M70 108c10-16 22-16 28-4" fill="none" stroke={ink} strokeWidth="4" />
+    <path
+      fill={skin}
+      stroke={ink}
+      strokeWidth="6"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      d="M48 124c0-18 22-28 42-22 8-16 22-22 34-14 8-14 24-16 34-4 10-10 26-6 32 6 8 16 2 32-16 38-10 4-70 10-112 4-22-4-34-8-34-8z"
+    />
+    <circle cx="86" cy="92" r="12" fill={skin} stroke={ink} strokeWidth="5" />
+    <circle cx="108" cy="80" r="11" fill={skin} stroke={ink} strokeWidth="5" />
+    <circle cx="130" cy="76" r="11" fill={skin} stroke={ink} strokeWidth="5" />
+    <circle cx="152" cy="82" r="10" fill={skin} stroke={ink} strokeWidth="5" />
+    <circle cx="170" cy="94" r="9" fill={skin} stroke={ink} strokeWidth="5" />
   </Frame>
 );
 
 const finger: Art = ({ title }) => (
   <Frame title={title} bg="#fff0d8">
-    <path d="M108 168c-8-30-6-70 8-108 6-16 22-16 28 0 10 36 12 78 4 108z" fill="#ffd000" {...stroke(6)} />
-    <path d="M70 150c6-20 16-28 28-16M168 154c-4-22-16-30-28-14" fill="none" stroke={skin} strokeWidth="16" strokeLinecap="round" />
-    <path d="M70 150c6-20 16-28 28-16M168 154c-4-22-16-30-28-14" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+    <rect x="98" y="36" width="44" height="132" rx="22" fill={skin} {...stroke(6)} />
+    <ellipse cx="120" cy="58" rx="12" ry="7" fill="#f6c7b4" stroke="#e09a86" strokeWidth="3" />
   </Frame>
 );
 
@@ -123,43 +145,47 @@ const toe: Art = ({ title }) => (
 
 const knee: Art = ({ title }) => (
   <Frame title={title} bg="#e9fff6">
-    <path d="M70 40h36v52l48 62H96L70 92Z" fill="#74c0fc" {...stroke(6)} />
-    <circle cx="118" cy="96" r="22" fill="#ffd000" {...stroke(5)} />
-    <rect x="146" y="150" width="46" height="18" rx="8" fill="#ff922b" {...stroke()} />
+    <path
+      fill={skin}
+      stroke={ink}
+      strokeWidth="6"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      d="M86 22h36v70c0 10 8 16 18 18l52 8v32l-58-8c-28-6-48-28-48-56V22z"
+    />
+    <circle cx="128" cy="112" r="18" fill={skin} stroke={ink} strokeWidth="6" />
+    <path d="M116 112c6 8 18 8 24 0" fill="none" stroke={ink} strokeWidth="4" strokeLinecap="round" />
   </Frame>
 );
 
 const shoulder: Art = ({ title }) => (
   <Frame title={title} bg="#efe7ff">
-    <circle cx="120" cy="58" r="24" fill={skin} {...stroke()} />
-    <path d="M78 168 V112 Q120 78 186 100" fill="#9775fa" {...stroke(6)} />
-    <circle cx="168" cy="92" r="22" fill="#ffd000" {...stroke(5)} />
-    <path d="M46 150c18-8 28-28 24-40" fill="none" stroke={skin} strokeWidth="18" strokeLinecap="round" />
-    <path d="M46 150c18-8 28-28 24-40" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+    <path d="M62 188V120c0-22 22-36 50-36h8c28 0 50 14 50 36v68H62z" fill="#9775fa" {...stroke(6)} />
+    <circle cx="112" cy="64" r="28" fill={skin} {...stroke(5)} />
+    <path d="M90 52c8-18 40-22 50 2-12-10-18-14-25-14s-15 4-25 12z" fill="#3b2414" />
+    <circle cx="104" cy="70" r="3" fill={ink} />
+    <circle cx="122" cy="70" r="3" fill={ink} />
+    <path d="M108 82q8 8 16 0" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+    <path d="M150 112c22 8 28 36 12 48-10-14-12-26-16-32-6 16-4 32-14 40-8 6-16-4-12-14 4-12 8-20 6-28-8-4-10-14 24-14z" fill={skin} {...stroke(6)} />
   </Frame>
 );
 
 const hair: Art = ({ title }) => (
   <Frame title={title} bg="#fff6cc">
-    <path d="M48 110c0-60 32-84 72-84s72 24 72 84c-16-28-40-36-72-36s-56 8-72 36z" fill="#3b2414" {...stroke(6)} />
-    <circle cx="120" cy="124" r="40" fill={skin} {...stroke()} />
-    <path d="M86 108c10 16 58 16 68 0" fill="#3b2414" />
+    <path d="M68 150c-6-20 4-70 20-96 18-28 46-36 64-20 20 18 28 70 18 108-8-36-22-52-50-52s-44 18-52 60z" fill="#3b2414" {...stroke(6)} />
+    <circle cx="120" cy="118" r="40" fill={skin} {...stroke(5)} />
+    <path d="M82 104c8-28 22-40 38-40s30 12 38 40c-12-16-24-22-38-22s-26 6-38 22z" fill="#3b2414" />
+    <circle cx="106" cy="116" r="4" fill={ink} />
+    <circle cx="134" cy="116" r="4" fill={ink} />
+    <path d="M108 134q12 10 24 0" fill="none" stroke={ink} strokeWidth="4" strokeLinecap="round" />
   </Frame>
 );
 
 function colorArt(fill: string, sky: string): Art {
   return ({ title }) => (
     <Frame title={title} bg={sky}>
-      <circle cx="120" cy="78" r="48" fill={fill} stroke={ink} strokeWidth="6" />
-      <ellipse cx="102" cy="62" rx="14" ry="8" fill="rgba(255,255,255,.7)" />
-      <g transform="translate(50,128)">
-        <rect x="28" y="0" width="64" height="22" rx="8" fill={fill} stroke={ink} strokeWidth="5" />
-        <rect x="8" y="16" width="124" height="26" rx="10" fill={fill} stroke={ink} strokeWidth="5" />
-        <circle cx="36" cy="46" r="12" fill="#222" stroke={ink} strokeWidth="4" />
-        <circle cx="108" cy="46" r="12" fill="#222" stroke={ink} strokeWidth="4" />
-        <circle cx="36" cy="46" r="4" fill="#ffd000" />
-        <circle cx="108" cy="46" r="4" fill="#ffd000" />
-      </g>
+      <circle cx="120" cy="100" r="64" fill={fill} stroke={ink} strokeWidth="6" />
+      <ellipse cx="98" cy="76" rx="18" ry="10" fill="rgba(255,255,255,.5)" />
     </Frame>
   );
 }
@@ -281,12 +307,15 @@ const cow: Art = ({ title }) => (
 
 const horse: Art = ({ title }) => (
   <Frame title={title} bg="#fff4e6">
-    <path d="M150 36c30 8 40 40 24 58-6-20-24-24-36-12" fill="#8d5524" {...stroke(5)} />
-    <ellipse cx="112" cy="100" rx="48" ry="36" fill="#c9854a" {...stroke(6)} />
-    <rect x="150" y="84" width="46" height="28" rx="12" fill="#c9854a" {...stroke(5)} />
-    <circle cx="96" cy="92" r="5" fill={ink} />
-    <circle cx="186" cy="98" r="5" fill="#e8590c" />
-    <path d="M78 132c16 20 70 18 96 0" fill="none" stroke={ink} strokeWidth="5" />
+    <path d="M62 136v42M90 140v38M130 140v38M158 134v44" stroke="#c9854a" strokeWidth="14" strokeLinecap="round" />
+    <path d="M52 178h20M80 178h20M120 178h20M148 178h20" stroke={ink} strokeWidth="6" strokeLinecap="round" />
+    <ellipse cx="108" cy="124" rx="56" ry="28" fill="#c9854a" {...stroke(6)} />
+    <path d="M142 112c8-16 16-36 8-52l-22 18c-6 8-8 20-4 30z" fill="#c9854a" {...stroke(5)} />
+    <ellipse cx="156" cy="70" rx="28" ry="16" fill="#c9854a" {...stroke(5)} />
+    <path d="M140 78c6-20 18-28 28-22" fill="#8d5524" />
+    <circle cx="166" cy="66" r="3.5" fill={ink} />
+    <path d="M180 72h16" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+    <path d="M48 116c-16 6-18 20-6 24 8-8 14-12 22-8" fill="#8d5524" {...stroke(4)} />
   </Frame>
 );
 

@@ -84,7 +84,7 @@ function sanitizeWord(value: unknown): Word | null {
       : english;
   const plural = typeof value.plural === 'string' ? value.plural.trim() : '';
   const tip = typeof value.tip === 'string' ? value.tip.trim() : '';
-  return {
+  return alignSeedCopy({
     id,
     english,
     display,
@@ -95,7 +95,27 @@ function sanitizeWord(value: unknown): Word | null {
     illustration,
     plural: plural || undefined,
     tip: tip || undefined,
-  };
+  });
+}
+
+/** Keep saved browsers on the current first-day word and spoken tips. */
+function alignSeedCopy(word: Word): Word {
+  let next = word;
+  if (next.id === 'hand') {
+    const display = next.display === 'Hand / Hands' ? 'Hand' : next.display;
+    const dropPlural =
+      next.plural === 'hands' && (next.display === 'Hand / Hands' || display === 'Hand');
+    if (display !== next.display || dropPlural) {
+      next = { ...next, display, plural: dropPlural ? undefined : next.plural };
+    }
+  }
+  if (next.tip === 'eye 是常見字，整顆字一起讀。') {
+    next = { ...next, tip: 'eye 係常見字，成個字一齊讀。' };
+  }
+  if (next.tip === '開頭的 k 不發音。') {
+    next = { ...next, tip: '開頭個 k 唔發音。' };
+  }
+  return next;
 }
 
 function sanitizeDessert(value: unknown): Dessert | null {

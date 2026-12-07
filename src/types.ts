@@ -11,7 +11,7 @@ export type Word = {
   id: string;
   /** Lowercase spelling target. Plural pairs use the singular, e.g. hand. */
   english: string;
-  /** Kid-facing label, e.g. "Hand / Hands". */
+  /** Kid-facing label, e.g. "Hand" or "Foot / Feet". */
   display: string;
   chinese: string;
   category: string;

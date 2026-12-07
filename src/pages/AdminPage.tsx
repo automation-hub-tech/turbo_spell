@@ -419,7 +419,7 @@ function WordForm({
           />
         </label>
         <label className="field">
-          顯示（例如 Hand / Hands）
+          顯示（例如 Foot / Feet）
           <input value={draft.display} onChange={(event) => patch({ display: event.target.value })} />
         </label>
         <label className="field">

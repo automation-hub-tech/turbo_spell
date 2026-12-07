@@ -4,7 +4,8 @@ import { SEED_WORDS } from '../src/data/words.ts';
 
 const first = wordForDate(SCHEDULE_START, SEED_WORDS, {});
 assert.equal(first?.id, 'hand');
-assert.equal(first?.display, 'Hand / Hands');
+assert.equal(first?.display, 'Hand');
+assert.equal(first?.plural, undefined);
 assert.equal(first?.chinese, '手');
 assert.equal(first?.english, 'hand');
 

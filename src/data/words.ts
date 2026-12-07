@@ -57,16 +57,15 @@ const family = { category: '家人', categoryEn: 'Family' };
 const classroom = { category: '課室', categoryEn: 'Classroom' };
 
 /**
- * Ordered Primary 1 bank. 2026-12-07 is index 0: Hand / Hands.
+ * Ordered Primary 1 bank. 2026-12-07 is index 0: Hand.
  * Later days follow this order unless Admin sets a date override.
  */
 export const SEED_WORDS: Word[] = [
   word({
     id: 'hand',
-    display: 'Hand / Hands',
+    display: 'Hand',
     chinese: '手',
     ...body,
-    plural: 'hands',
     phonics: [
       ['h', 'huh'],
       ['and', 'and'],
@@ -88,7 +87,7 @@ export const SEED_WORDS: Word[] = [
     display: 'Eye',
     chinese: '眼睛',
     ...body,
-    tip: 'eye 是常見字，整顆字一起讀。',
+    tip: 'eye 係常見字，成個字一齊讀。',
     phonics: [['eye', 'eye']],
   }),
   word({
@@ -178,7 +177,7 @@ export const SEED_WORDS: Word[] = [
     display: 'Knee',
     chinese: '膝蓋',
     ...body,
-    tip: '開頭的 k 不發音。',
+    tip: '開頭個 k 唔發音。',
     phonics: [
       ['k', '', 'silent'],
       ['n', 'nnn'],

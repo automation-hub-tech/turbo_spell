@@ -163,7 +163,7 @@ export function SpellingChallenge({
         input: board.input.startsWith(letter) ? board.input : letter,
       });
       setMessage('第一個字母放好了。用了提示，這一次拼對也不會算已記住。');
-      speakSequence([cantonese('看看第一個字母，慢慢來。')]);
+      speakSequence([cantonese('睇下第一個字母，慢慢嚟。')]);
     } else if (nextLevel === 2) {
       const chunkIndex = word.phonics.findIndex((chunk) => !chunk.silent && chunk.speak.trim());
       setBoard({ ...board, hinted: true, hintLevel: 2 });
@@ -171,13 +171,13 @@ export function SpellingChallenge({
       setMessage('看看發音的第一段。用了提示，要再試一次不用提示才算記住。');
       const chunk = word.phonics[chunkIndex];
       speakSequence([
-        cantonese('聽聽這一段。'),
+        cantonese('聽下呢一段。'),
         { text: chunk?.speak || word.english, lang: 'en-US', rate: 0.75, onStart: () => setHighlight(chunkIndex) },
       ]);
     } else {
       setBoard({ ...board, hinted: true, hintLevel: 3 });
       setMessage('淡淡的字母是答案影子。這一次仍然不算記住，也不會有金幣。');
-      speakSequence([cantonese('字母影子出來了，試著自己放一次。')]);
+      speakSequence([cantonese('字母影子出嚟啦，你自己擺多次試下。')]);
     }
     setPhase('play');
   };
@@ -191,7 +191,7 @@ export function SpellingChallenge({
     if (!chunk) return;
     setHighlight(index);
     if (chunk.silent || !chunk.speak.trim()) {
-      speakSequence([cantonese('這個字母不發音。')]);
+      speakSequence([cantonese('呢個字母唔發音。')]);
       return;
     }
     speakSequence([
@@ -219,7 +219,7 @@ export function SpellingChallenge({
     if (answer.length < word.english.length) {
       setPhase('short');
       setMessage('還沒拼完喔，每個格子都放上字母再衝線。');
-      speakSequence([cantonese('還沒拼完喔，繼續加油！')]);
+      speakSequence([cantonese('仲未拼完呀，繼續加油！')]);
       return;
     }
 
@@ -227,7 +227,7 @@ export function SpellingChallenge({
       markNeedsPractice(childId, word.id);
       setPhase('wrong');
       setMessage('差一點點！沒關係，再試一次。這個字先放進特訓清單。');
-      speakSequence([cantonese('沒關係，再試一次！你做得很棒！')]);
+      speakSequence([cantonese('冇問題，再試一次！你做得好好呀！')]);
       return;
     }
 
@@ -235,7 +235,7 @@ export function SpellingChallenge({
       markNeedsPractice(childId, word.id);
       setPhase('hinted-win');
       setMessage(`${name} 拼對了！這次用了提示，所以先放進特訓清單。按「重新開始」，不用提示再拼對，才算記住。`);
-      speakSequence([cantonese('拼對了！這次用了提示，我們再練一次不用提示的。')]);
+      speakSequence([cantonese('拼啱咗！今次用咗提示，我哋再練一次，今次唔好用提示。')]);
       return;
     }
 
@@ -244,7 +244,7 @@ export function SpellingChallenge({
       setPhase('win');
       setMessage(`太棒了 ${name}！不用提示就拼對了！練習不會加金幣。`);
       speakSequence([
-        cantonese(`太棒了 ${name}！你拼對了！`),
+        cantonese(`好叻呀 ${name}！你拼啱咗！`),
         { text: 'Well done!', lang: 'en-US', rate: 0.95 },
       ]);
       return;
@@ -252,7 +252,7 @@ export function SpellingChallenge({
 
     const result = awardDailyClean(childId, word.id, playDate);
     if (result.type === 'awarded') {
-      const praise = `太棒了 ${name}！答對了！你獲得了 ${result.coinsWon} 個金幣，現在共有 ${result.total} 個金幣！`;
+      const praise = `好叻呀 ${name}！你啱咗！你贏到 ${result.coinsWon} 個金幣，而家一共有 ${result.total} 個。`;
       setCelebration(praise);
       setPhase('win');
       setMessage(praise);

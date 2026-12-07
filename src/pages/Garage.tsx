@@ -27,13 +27,13 @@ export function Garage({
     const result = redeem(childId, dessertId);
     if (!result.ok) {
       setNote(result.reason);
-      speakSequence([cantonese('金幣還不夠，再去拼字賺金幣吧。')]);
+      speakSequence([cantonese('金幣唔夠呀，再去拼字賺金幣啦。')]);
       return;
     }
-    const message = `兌換成功！${name} 換到了${result.nameZh}！還有 ${result.total} 個金幣。`;
+    const message = `換到啦！${name} 換到${result.nameZh}呀！而家仲有 ${result.total} 個金幣。`;
     setNote(message);
     setParty(message);
-    speakSequence([cantonese(`兌換成功！你換到了${result.nameZh}！`)]);
+    speakSequence([cantonese(`換到啦！你換到${result.nameZh}呀！而家仲有 ${result.total} 個。`)]);
   };
 
   return (
