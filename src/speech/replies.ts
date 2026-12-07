@@ -8,7 +8,7 @@ export const WRONG_REPLIES = [
   '拼錯咗少少，唔好怕，再試下！',
   '未中呀，再聽一次，跟住再拼！',
   '今次個串法唔啱，再試下，你好叻㗎！',
-  '差少少，答案未啱，加油再嚟！',
+  '差少少，個字未啱，加油再嚟！',
   '唔係呢個喎，再試多次，你得㗎！',
   '今次未啱，睇清楚啲再拼，你做到嘅！',
 ] as const;
@@ -22,7 +22,7 @@ export const RIGHT_REPLIES = [
   (name: string) => `正呀 ${name}！你啱咗！`,
   (name: string) => `好嘢！${name} 衝線成功！`,
   (name: string) => `恭喜 ${name}，今次啱晒！`,
-  (name: string) => `叻叻！${name} 拼對咗！`,
+  (name: string) => `叻叻！${name} 答啱咗！`,
   (name: string) => `好叻呀 ${name}！今次啱咗！`,
 ] as const;
 

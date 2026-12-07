@@ -196,7 +196,7 @@ export function SpellingChallenge({
     if (!chunk) return;
     setHighlight(index);
     if (chunk.silent || !chunk.speak.trim()) {
-      speakSequence([cantonese('呢個字母唔發音。')]);
+      speakSequence([cantonese('呢個字母唔出聲。')]);
       return;
     }
     speakSequence([
@@ -266,7 +266,7 @@ export function SpellingChallenge({
 
     const result = awardDailyClean(childId, word.id, playDate);
     if (result.type === 'awarded') {
-      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣，而家一共有 ${result.total} 個。`;
+      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣，而家有 ${result.total} 個。`;
       setSpoken(praise);
       setCelebration(praise);
       setPhase('win');

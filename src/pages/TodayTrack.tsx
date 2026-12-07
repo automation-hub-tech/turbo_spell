@@ -51,7 +51,7 @@ export function TodayTrack({
     setBusy('phonics');
     setHighlight(index);
     if (chunk.silent || !chunk.speak.trim()) {
-      speakSequence([cantonese('呢個字母唔發音。', () => setHighlight(index))], finishSpeech);
+      speakSequence([cantonese('呢個字母唔出聲。', () => setHighlight(index))], finishSpeech);
       return;
     }
     speakSequence(
