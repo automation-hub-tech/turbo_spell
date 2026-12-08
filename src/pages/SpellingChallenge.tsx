@@ -165,7 +165,7 @@ export function SpellingChallenge({
         hintLevel: 1,
         placed: keep ? board.placed : match ? [match] : [],
         pool: keep ? board.pool : all.filter((tile) => tile.id !== match?.id),
-        input: board.input.startsWith(letter) ? board.input : letter,
+        input: board.input.toLowerCase().startsWith(letter) ? board.input.toUpperCase() : letter.toUpperCase(),
       });
       setMessage('第一個字母放好了。用了提示，這一次拼對也不會算已記住。');
       speakSequence(mixedSpeech('睇下頭一個字母。慢慢嚟。'));
@@ -228,11 +228,11 @@ export function SpellingChallenge({
       return;
     }
 
-    if (answer !== word.english) {
+    if (answer.toLowerCase() !== word.english.toLowerCase()) {
       markNeedsPractice(childId, word.id);
       const line = pickOne(WRONG_REPLIES, lastWrong.current);
       lastWrong.current = line;
-      const first = word.english[0] ?? '';
+      const first = (word.english[0] ?? '').toUpperCase();
       setSpoken(line);
       setPhase('wrong');
       setMessage(`${line} 小提示：開頭字母是 ${first}。這個字先放進特訓清單。`);
@@ -379,9 +379,9 @@ export function SpellingChallenge({
               className={extra ? 'slot bad' : ghost ? 'slot ghost' : 'slot'}
               onClick={() => mode === 'tiles' && removeAt(slot)}
               disabled={mode !== 'tiles' || !board.placed[slot]}
-              aria-label={`第 ${slot + 1} 格 ${typed || ghost || '空'}`}
+              aria-label={`第 ${slot + 1} 格 ${(typed || ghost).toUpperCase() || '空'}`}
             >
-              {typed || ghost}
+              {(typed || ghost).toUpperCase()}
             </button>
           );
         })}
@@ -394,9 +394,9 @@ export function SpellingChallenge({
               type="button"
               className="tile"
               onClick={() => placeTile(tile)}
-              aria-label={`字母 ${tile.letter}`}
+              aria-label={`字母 ${tile.letter.toUpperCase()}`}
             >
-              {tile.letter}
+              {tile.letter.toUpperCase()}
             </button>
           ))}
         </div>
@@ -407,7 +407,7 @@ export function SpellingChallenge({
             ref={inputRef}
             className="spell-input"
             value={board.input}
-            autoCapitalize="none"
+            autoCapitalize="characters"
             autoCorrect="off"
             autoComplete="off"
             spellCheck={false}
@@ -416,7 +416,7 @@ export function SpellingChallenge({
             onChange={(event) =>
               update({
                 ...board,
-                input: event.target.value.toLowerCase().replace(/[^a-z]/g, '').slice(0, 20),
+                input: event.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 20),
               })
             }
             onKeyDown={(event) => {

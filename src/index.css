@@ -413,6 +413,7 @@ button.phonics-chunk {
   background: #fff;
   font-size: clamp(1.7rem, 5vw, 2.4rem);
   font-weight: 700;
+  text-transform: uppercase;
   box-shadow: inset 0 0 0 3px #ffe08a, 3px 3px 0 var(--ink);
 }
 .slot.ghost { color: rgba(26, 18, 8, 0.28); }
@@ -441,6 +442,7 @@ button.phonics-chunk {
   background: radial-gradient(circle at 35% 30%, #fff1a8, #ffd000 55%, #e6a100);
   font-size: 2rem;
   font-weight: 700;
+  text-transform: uppercase;
   box-shadow: 3px 3px 0 #000;
 }
 .keyboard-box {
@@ -471,6 +473,7 @@ button.phonics-chunk {
   line-height: 1.2;
   font-weight: 700;
   text-align: center;
+  text-transform: uppercase;
   letter-spacing: 0.08em;
   background: #fff;
 }
