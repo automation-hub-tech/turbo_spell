@@ -44,34 +44,64 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
 
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const papaya = driver === 'darren';
-  const body = papaya ? '#ff8000' : '#e7edf2';
+  const fillId = papaya ? 'car-papaya' : 'car-silver';
   const accent = papaya ? '#1a1208' : '#14b8a6';
-  const rim = papaya ? '#ffd000' : '#14b8a6';
+  const rim = papaya ? '#ffb000' : '#14b8a6';
   const number = papaya ? '1' : '2';
   return (
-    <svg className="race-car" viewBox="0 0 320 150" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的銀色賽車'}>
-      <ellipse cx="160" cy="132" rx="110" ry="8" fill="#1a1208" opacity="0.12" />
-      <circle cx="116" cy="122" r="18" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="116" cy="122" r="7" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="214" cy="122" r="15" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="214" cy="122" r="6" fill={rim} stroke={ink} strokeWidth="3" />
+    <svg className="race-car" viewBox="0 0 328 162" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的銀色賽車'}>
+      <defs>
+        <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+          {papaya ? (
+            <>
+              <stop offset="0" stopColor="#ff9a33" />
+              <stop offset="0.55" stopColor="#ff8000" />
+              <stop offset="1" stopColor="#e25e00" />
+            </>
+          ) : (
+            <>
+              <stop offset="0" stopColor="#f5f8fb" />
+              <stop offset="0.42" stopColor="#d5dee6" />
+              <stop offset="1" stopColor="#8f9eac" />
+            </>
+          )}
+        </linearGradient>
+      </defs>
+      <ellipse cx="168" cy="146" rx="122" ry="6" fill="#1a1208" opacity="0.14" />
       <path
-        d="M108 120
-           L228 122
-           C258 122 272 106 246 94
-           C208 72 150 70 114 88
-           C84 102 78 120 108 120Z"
-        fill={body}
+        d="M52 132
+           L26 134
+           L22 50
+           L86 44
+           L88 58
+           L32 64
+           L34 104
+           C60 92 90 86 116 96
+           C130 104 140 116 156 118
+           C170 108 192 98 216 106
+           C236 114 254 108 268 100
+           L262 120
+           L314 116
+           L316 130
+           L252 126
+           L196 130
+           L112 134
+           L64 132 Z"
+        fill={`url(#${fillId})`}
         stroke={ink}
         strokeWidth="5"
-        strokeLinejoin="round"
+        strokeLinejoin="miter"
+        strokeMiterlimit="2.5"
       />
-      <path d="M176 108 H214" stroke={accent} strokeWidth="7" strokeLinecap="round" />
-      <path d="M186 98c6-12 22-12 28 0" fill="#1a1208" />
-      <circle cx="164" cy="108" r="11" fill="#fff" stroke={ink} strokeWidth="3" />
+      <circle cx="114" cy="114" r="24" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="114" cy="114" r="9" fill={rim} stroke={ink} strokeWidth="3" />
+      <circle cx="228" cy="116" r="17" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="228" cy="116" r="6.5" fill={rim} stroke={ink} strokeWidth="3" />
+      <path d="M148 120 C174 112 198 114 216 122" fill="none" stroke={accent} strokeWidth="8" strokeLinecap="round" />
+      <circle cx="184" cy="122" r="12" fill="#fff" stroke={ink} strokeWidth="3" />
       <text
-        x="164"
-        y="113"
+        x="184"
+        y="127"
         textAnchor="middle"
         fontSize="16"
         fontWeight="700"
