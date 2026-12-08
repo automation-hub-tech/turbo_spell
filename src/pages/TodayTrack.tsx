@@ -159,7 +159,8 @@ export function TodayTrack({
         {word.categoryEn ? ` · ${word.categoryEn}` : ''}
       </p>
       <h3 className={letterOn === 'word' ? 'word-display on' : 'word-display'} data-testid="today-word">
-        {word.display}
+        <span className="word-en">{word.display}</span>
+        <span className="chinese-display">{word.chinese}</span>
       </h3>
       <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
         {word.english.split('').map((letter, index) => (
@@ -198,7 +199,6 @@ export function TodayTrack({
           <span>{word.phonics.map((chunk) => chunk.grapheme).join(' - ')}</span>
         </button>
       </div>
-      <p className="chinese-display">{word.chinese}</p>
       {word.plural && (
         <p className="spell-target">
           拼字目標（單數）：<strong>{word.english}</strong>
