@@ -47,41 +47,22 @@ export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const body = papaya ? '#ff8000' : '#161616';
   const rim = papaya ? '#ffd000' : '#14b8a6';
   return (
-    <svg className="race-car" viewBox="0 0 360 172" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的黑綠色賽車'}>
-      <ellipse cx="190" cy="162" rx="112" ry="6" fill="#1a1208" opacity="0.12" />
+    <svg className="race-car" viewBox="0 20 640 450" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的黑綠色賽車'}>
+      <ellipse cx="320" cy="448" rx="250" ry="10" fill="#1a1208" opacity="0.12" />
       <path
-        d="M96 126
-           L96 104
-           L148 84
-           C164 80 174 64 186 50
-           C198 36 214 32 230 32
-           L252 32
-           C274 34 288 48 300 70
-           L338 108
-           C352 114 352 124 338 126
-           Z"
-        fill={body}
-        stroke={ink}
-        strokeWidth="5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M196 76
-           C204 48 220 42 236 42
-           L254 42
-           C268 46 278 58 286 76
-           Z"
         fill="#e7f6ff"
-        stroke={ink}
-        strokeWidth="4"
-        strokeLinejoin="round"
+        d="M232 192H116.93l38.4-96H232zm48 0V96h89.24l76.8 96z"
       />
-      {!papaya && <path d="M172 112 H248" stroke="#14b8a6" strokeWidth="8" strokeLinecap="round" />}
-      <circle cx="132" cy="130" r="32" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="132" cy="130" r="12" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="286" cy="130" r="32" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="286" cy="130" r="12" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="328" cy="114" r="6" fill="#fff6c2" stroke={ink} strokeWidth="3" />
+      <path
+        fill={body}
+        fillRule="evenodd"
+        d="M544 192h-16L419.22 56.02A64.03 64.03 0 0 0 369.24 32H155.33c-26.17 0-49.7 15.93-59.42 40.23L48 194.26C20.44 201.4 0 226.21 0 256v112c0 8.84 7.16 16 16 16h48c0 53.02 42.98 96 96 96s96-42.98 96-96h128c0 53.02 42.98 96 96 96s96-42.98 96-96h48c8.84 0 16-7.16 16-16v-80c0-53.02-42.98-96-96-96M232 192H116.93l38.4-96H232zm48 0V96h89.24l76.8 96z"
+      />
+      {!papaya && <path d="M220 270 H420" stroke="#14b8a6" strokeWidth="18" strokeLinecap="round" />}
+      <circle cx="160" cy="384" r="48" fill="#1a1208" />
+      <circle cx="160" cy="384" r="22" fill={rim} />
+      <circle cx="480" cy="384" r="48" fill="#1a1208" />
+      <circle cx="480" cy="384" r="22" fill={rim} />
     </svg>
   );
 }
