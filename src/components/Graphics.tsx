@@ -48,45 +48,80 @@ export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const accent = papaya ? '#1a1208' : '#14b8a6';
   const rim = papaya ? '#ffd000' : '#14b8a6';
   const number = papaya ? '1' : '2';
+  const checks = [];
+  for (let row = 0; row < 4; row += 1) {
+    for (let col = 0; col < 4; col += 1) {
+      checks.push(
+        <rect
+          key={`${row}-${col}`}
+          x={6 + col * 9}
+          y={8 + row * 9}
+          width="8"
+          height="8"
+          fill={(row + col) % 2 === 0 ? ink : '#fff'}
+          stroke={ink}
+          strokeWidth="0.6"
+        />,
+      );
+    }
+  }
   return (
-    <svg className="race-car" viewBox="0 0 320 150" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的銀色賽車'}>
-      <ellipse cx="160" cy="132" rx="118" ry="8" fill="#1a1208" opacity="0.12" />
+    <svg className="race-car" viewBox="0 0 360 168" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的銀色賽車'}>
+      <ellipse cx="196" cy="152" rx="120" ry="7" fill="#1a1208" opacity="0.12" />
+      <path d="M4 118 H62" stroke={ink} strokeWidth="5" strokeLinecap="round" opacity="0.4" />
+      <path d="M14 132 H54" stroke={ink} strokeWidth="5" strokeLinecap="round" opacity="0.3" />
+      <path d="M2 146 H42" stroke={ink} strokeWidth="5" strokeLinecap="round" opacity="0.22" />
+      <path d="M15 44 V78" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+      <g>{checks}</g>
       <path
-        d="M46 112
-           C48 96 62 86 88 82
-           C108 66 132 52 162 48
-           L214 48
-           C238 50 256 64 268 80
-           L292 88
-           C308 94 310 108 296 114
-           L58 116
-           C46 116 42 114 46 112 Z"
+        d="M104 126
+           C96 110 104 94 124 88
+           L132 84
+           L124 68
+           L96 64
+           L96 52
+           L136 56
+           L142 80
+           C160 62 178 48 206 46
+           L258 46
+           C284 48 304 66 318 84
+           L344 92
+           C358 98 356 116 338 122
+           L116 126
+           C106 126 100 126 104 126 Z"
         fill={body}
         stroke={ink}
         strokeWidth="5"
         strokeLinejoin="round"
       />
       <path
-        d="M132 78
-           L156 58
-           L210 58
-           L232 82
-           L140 86 Z"
-        fill="#e8f7ff"
+        d="M176 78
+           L196 56
+           L254 56
+           L276 84
+           L186 88 Z"
+        fill="#e7f6ff"
         stroke={ink}
         strokeWidth="4"
         strokeLinejoin="round"
       />
-      <circle cx="108" cy="112" r="20" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="108" cy="112" r="8" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="230" cy="112" r="20" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="230" cy="112" r="8" fill={rim} stroke={ink} strokeWidth="3" />
-      <path d="M124 100 H248" stroke={accent} strokeWidth="7" strokeLinecap="round" />
-      <circle cx="292" cy="100" r="6" fill="#fff6c2" stroke={ink} strokeWidth="3" />
-      <circle cx="176" cy="100" r="12" fill="#fff" stroke={ink} strokeWidth="3" />
+      <circle cx="156" cy="124" r="26" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="156" cy="124" r="10" fill={rim} stroke={ink} strokeWidth="3" />
+      <circle cx="286" cy="124" r="26" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="286" cy="124" r="10" fill={rim} stroke={ink} strokeWidth="3" />
+      {papaya ? (
+        <>
+          <path d="M168 102 H332" stroke={accent} strokeWidth="5" strokeLinecap="round" />
+          <path d="M168 112 H324" stroke={accent} strokeWidth="5" strokeLinecap="round" />
+        </>
+      ) : (
+        <path d="M168 106 H328" stroke={accent} strokeWidth="8" strokeLinecap="round" />
+      )}
+      <circle cx="334" cy="106" r="7" fill="#fff6c2" stroke={ink} strokeWidth="3" />
+      <circle cx="214" cy="104" r="13" fill="#fff" stroke={ink} strokeWidth="3" />
       <text
-        x="176"
-        y="105"
+        x="214"
+        y="109"
         textAnchor="middle"
         fontSize="16"
         fontWeight="700"
