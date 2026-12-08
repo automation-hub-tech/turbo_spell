@@ -47,33 +47,41 @@ export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const body = papaya ? '#ff8000' : '#161616';
   const rim = papaya ? '#ffd000' : '#14b8a6';
   return (
-    <svg className="race-car" viewBox="0 0 340 156" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的黑綠色賽車'}>
-      <ellipse cx="176" cy="142" rx="108" ry="7" fill="#1a1208" opacity="0.12" />
+    <svg className="race-car" viewBox="0 0 360 172" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的黑綠色賽車'}>
+      <ellipse cx="190" cy="162" rx="112" ry="6" fill="#1a1208" opacity="0.12" />
       <path
-        d="M82 122
-           L82 104
-           L72 92
-           L118 86
-           L136 68
-           C150 48 168 42 190 42
-           L216 42
-           C238 44 252 56 264 74
-           L292 82
-           C308 88 312 100 306 112
-           L306 122 Z"
+        d="M96 126
+           L96 104
+           L148 84
+           C164 80 174 64 186 50
+           C198 36 214 32 230 32
+           L252 32
+           C274 34 288 48 300 70
+           L338 108
+           C352 114 352 124 338 126
+           Z"
         fill={body}
         stroke={ink}
         strokeWidth="5"
         strokeLinejoin="round"
       />
-      <path d="M160 78 L174 52 L194 52 L194 80 Z" fill="#e7f6ff" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
-      <path d="M202 52 L222 52 L240 74 L202 80 Z" fill="#e7f6ff" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
-      {!papaya && <path d="M160 108 H228" stroke="#14b8a6" strokeWidth="8" strokeLinecap="round" />}
-      <circle cx="128" cy="116" r="24" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="128" cy="116" r="9" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="258" cy="116" r="24" fill="#1a1208" stroke={ink} strokeWidth="4" />
-      <circle cx="258" cy="116" r="9" fill={rim} stroke={ink} strokeWidth="3" />
-      <circle cx="292" cy="100" r="6" fill="#fff6c2" stroke={ink} strokeWidth="3" />
+      <path
+        d="M196 76
+           C204 48 220 42 236 42
+           L254 42
+           C268 46 278 58 286 76
+           Z"
+        fill="#e7f6ff"
+        stroke={ink}
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      {!papaya && <path d="M172 112 H248" stroke="#14b8a6" strokeWidth="8" strokeLinecap="round" />}
+      <circle cx="132" cy="130" r="32" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="132" cy="130" r="12" fill={rim} stroke={ink} strokeWidth="3" />
+      <circle cx="286" cy="130" r="32" fill="#1a1208" stroke={ink} strokeWidth="4" />
+      <circle cx="286" cy="130" r="12" fill={rim} stroke={ink} strokeWidth="3" />
+      <circle cx="328" cy="114" r="6" fill="#fff6c2" stroke={ink} strokeWidth="3" />
     </svg>
   );
 }
