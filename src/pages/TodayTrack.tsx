@@ -94,25 +94,26 @@ export function TodayTrack({
     speakSequence(parts, finishSpeech);
   };
 
-  const speakBigWord = () => {
-    const shown = word.display
-      .split('/')
-      .map((part) => part.trim())
-      .filter((part) => part.length > 0);
-    const words = shown.length > 0 ? shown : [spokenWord(word.display, word.english)];
-    setBusy('word');
-    setHighlight('blend');
-    setLetterOn('word');
-    const parts: SpeechPart[] = words.map((text) => ({
-      text,
-      lang: 'en-US',
-      rate: 0.84,
-      onStart: () => {
-        setHighlight('blend');
-        setLetterOn('word');
-      },
-    }));
-    speakSequence(parts, finishSpeech);
+  const speakOneLetter = (index: number) => {
+    const letter = word.english[index];
+    if (!letter) return;
+    setBusy('letters');
+    setHighlight(null);
+    setLetterOn(index);
+    speakSequence(
+      [
+        {
+          text: letterName(letter),
+          lang: 'en-US',
+          rate: 0.86,
+          onStart: () => {
+            setHighlight(null);
+            setLetterOn(index);
+          },
+        },
+      ],
+      finishSpeech,
+    );
   };
 
   const speakLetters = () => {
@@ -157,20 +158,21 @@ export function TodayTrack({
         {word.category}
         {word.categoryEn ? ` · ${word.categoryEn}` : ''}
       </p>
-      <button
-        type="button"
-        className={letterOn === 'word' ? 'word-display on' : 'word-display'}
-        data-testid="today-word"
-        onClick={speakBigWord}
-        aria-label={`讀 ${spokenWord(word.display, word.english)}`}
-      >
+      <h3 className={letterOn === 'word' ? 'word-display on' : 'word-display'} data-testid="today-word">
         {word.display}
-      </button>
+      </h3>
       <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
         {word.english.split('').map((letter, index) => (
-          <span key={`${letter}-${index}`} className={letterOn === index || letterOn === 'word' ? 'on' : ''}>
+          <button
+            key={`${letter}-${index}`}
+            type="button"
+            className={letterOn === index || letterOn === 'word' ? 'on' : ''}
+            data-testid={`letter-${index}`}
+            onClick={() => speakOneLetter(index)}
+            aria-label={`讀 ${letterName(letter)}`}
+          >
             {letter}
-          </span>
+          </button>
         ))}
       </p>
       <p className="chinese-display">{word.chinese}</p>
