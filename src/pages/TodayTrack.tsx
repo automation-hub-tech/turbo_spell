@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
+import { phonicsColumns } from '../data/phonicsAlign';
 import { CATEGORY_COLORS } from '../data/words';
 import { cantonese, letterName, mixedSpeech, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
@@ -161,12 +161,18 @@ export function TodayTrack({
       <h3 className={letterOn === 'word' ? 'word-display on' : 'word-display'} data-testid="today-word">
         {word.display}
       </h3>
-      <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
+      <div
+        className="spell-align"
+        data-testid="letter-row"
+        aria-label={word.english}
+        style={{ gridTemplateColumns: `repeat(${word.english.length}, minmax(0, 1fr))` }}
+      >
         {word.english.split('').map((letter, index) => (
           <button
             key={`${letter}-${index}`}
             type="button"
-            className={letterOn === index || letterOn === 'word' ? 'on' : ''}
+            className={letterOn === index || letterOn === 'word' ? 'letter-tile on' : 'letter-tile'}
+            style={{ gridColumn: index + 1, gridRow: 1 }}
             data-testid={`letter-${index}`}
             onClick={() => speakOneLetter(index)}
             aria-label={`讀 ${letterName(letter)}`}
@@ -174,7 +180,32 @@ export function TodayTrack({
             {letter}
           </button>
         ))}
-      </p>
+        {phonicsColumns(word.english, word.phonics).map((span) => {
+          const chunk = word.phonics[span.index];
+          return (
+            <button
+              key={`chunk-${span.index}`}
+              type="button"
+              className={highlight === span.index ? 'phonics-chunk on' : 'phonics-chunk'}
+              style={{ gridColumn: `${span.start + 1} / span ${span.span}`, gridRow: 2 }}
+              data-testid={`chunk-${span.index}`}
+              data-span={span.span}
+              onClick={() => speakChunk(span.index)}
+              aria-label={chunk.silent ? `${chunk.grapheme}，呢個字母唔出聲` : `讀 ${chunk.grapheme}`}
+            >
+              {chunk.silent ? <s>{chunk.grapheme}</s> : chunk.grapheme}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        className={highlight === 'blend' ? 'phonics-chunk blend on' : 'phonics-chunk blend'}
+        onClick={() => speakEnglish(false)}
+        aria-label={`讀 ${word.english}`}
+      >
+        {word.english}
+      </button>
       <p className="chinese-display">{word.chinese}</p>
       {word.plural && (
         <p className="spell-target">
@@ -182,7 +213,6 @@ export function TodayTrack({
           <span>複數 {word.plural}</span>
         </p>
       )}
-      <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={() => speakEnglish(false)} />
       {word.tip && (
         <button className="tip tip-button" type="button" onClick={speakTip}>
           小提示：{word.tip}
