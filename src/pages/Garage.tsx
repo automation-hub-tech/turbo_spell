@@ -34,13 +34,13 @@ export function Garage({
       <h3>兌換紀錄</h3>
       <LogRedemption childId={childId} />
       {child.redemptions.length === 0 ? (
-        <p className="empty">還沒有兌換紀錄。上面可以記低一次，不會扣金幣。</p>
+        <p className="empty">還沒有兌換紀錄。寫低獎品同金幣，金幣夠先換到。</p>
       ) : (
         <ul className="history" data-testid="redemption-log">
           {child.redemptions.map((entry) => (
             <li key={entry.id}>
               <strong>{entry.nameZh}</strong>
-              {entry.price > 0 && <span>用了 {entry.price} 金幣</span>}
+              {(entry.price > 0 || entry.dessertId === 'reward') && <span>用咗 {entry.price} 個金幣</span>}
               <time dateTime={entry.at}>{hkDateTimeLabel(entry.at)}</time>
             </li>
           ))}

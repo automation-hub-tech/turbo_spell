@@ -21,7 +21,7 @@ export function AdminPage() {
             <p className="kicker">家長維修站</p>
             <h1>賽道設定</h1>
             <p className="lede">
-              這裡可以改金幣和單字，也可以看 Darren 和 Jasper 的成績，並記低兌換。
+              這裡可以改金幣和單字，也可以看 Darren 和 Jasper 的成績，並兌換獎品。
             </p>
             <AnchorLine />
           </div>
@@ -635,7 +635,7 @@ function RacerDesk() {
                   重置進度
                 </button>
               )}
-              <h4>記低兌換</h4>
+              <h4>換獎品</h4>
               <LogRedemption childId={id} />
               <h4>兌換紀錄</h4>
               {child.redemptions.length === 0 ? (
@@ -645,7 +645,7 @@ function RacerDesk() {
                   {child.redemptions.map((entry) => (
                     <li key={entry.id}>
                       <strong>{entry.nameZh}</strong>
-                      {entry.price > 0 && <span>{entry.price} 金幣</span>}
+                      {(entry.price > 0 || entry.dessertId === 'reward') && <span>用咗 {entry.price} 個金幣</span>}
                       <time dateTime={entry.at}>{hkDateTimeLabel(entry.at)}</time>
                     </li>
                   ))}

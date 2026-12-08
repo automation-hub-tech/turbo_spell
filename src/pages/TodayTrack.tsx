@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
 import { CATEGORY_COLORS } from '../data/words';
-import { speakSequence, stopSpeech, cantonese, type SpeechPart } from '../speech/speak';
+import { cantonese, mixedSpeech, speakSequence, stopSpeech, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
 
 export function TodayTrack({
@@ -17,9 +17,15 @@ export function TodayTrack({
   onStartSpell: () => void;
 }) {
   const [highlight, setHighlight] = useState<number | 'blend' | null>(null);
-  const [busy, setBusy] = useState<'word' | 'phonics' | null>(null);
+  const [letterOn, setLetterOn] = useState<number | 'word' | null>(null);
+  const [busy, setBusy] = useState<'word' | 'phonics' | 'letters' | null>(null);
 
-  useEffect(() => () => stopSpeech(), []);
+  useEffect(() => {
+    setHighlight(null);
+    setLetterOn(null);
+    setBusy(null);
+    return () => stopSpeech();
+  }, [word?.id]);
 
   if (!word) {
     return (
@@ -33,6 +39,7 @@ export function TodayTrack({
   const finishSpeech = () => {
     setBusy(null);
     setHighlight(null);
+    setLetterOn(null);
   };
 
   const speakEnglish = (andTip: boolean) => {
@@ -41,7 +48,7 @@ export function TodayTrack({
     const parts: SpeechPart[] = [
       { text: word.english, lang: 'en-US', rate: 0.84, onStart: () => setHighlight('blend') },
     ];
-    if (andTip && word.tip) parts.push(cantonese(word.tip));
+    if (andTip && word.tip) parts.push(...mixedSpeech(word.tip));
     speakSequence(parts, finishSpeech);
   };
 
@@ -63,7 +70,7 @@ export function TodayTrack({
   const speakTip = () => {
     if (!word.tip) return;
     setBusy('word');
-    speakSequence([cantonese(word.tip)], finishSpeech);
+    speakSequence(mixedSpeech(word.tip), finishSpeech);
   };
 
   const speakPhonics = () => {
@@ -84,10 +91,31 @@ export function TodayTrack({
       onStart: () => setHighlight('blend'),
     });
     setBusy('phonics');
-    speakSequence(parts, () => {
-      setBusy(null);
-      setHighlight(null);
+    speakSequence(parts, finishSpeech);
+  };
+
+  const speakLetters = () => {
+    const letters = word.english.split('');
+    const parts: SpeechPart[] = letters.map((letter, index) => ({
+      text: letter.toUpperCase(),
+      lang: 'en-US',
+      rate: 0.8,
+      onStart: () => {
+        setHighlight(null);
+        setLetterOn(index);
+      },
+    }));
+    parts.push({
+      text: word.english,
+      lang: 'en-US',
+      rate: 0.84,
+      onStart: () => {
+        setHighlight('blend');
+        setLetterOn('word');
+      },
     });
+    setBusy('letters');
+    speakSequence(parts, finishSpeech);
   };
 
   return (
@@ -111,6 +139,13 @@ export function TodayTrack({
       <h3 className="word-display" data-testid="today-word">
         {word.display}
       </h3>
+      <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
+        {word.english.split('').map((letter, index) => (
+          <span key={`${letter}-${index}`} className={letterOn === index || letterOn === 'word' ? 'on' : ''}>
+            {letter}
+          </span>
+        ))}
+      </p>
       <p className="chinese-display">{word.chinese}</p>
       {word.plural && (
         <p className="spell-target">
@@ -131,6 +166,9 @@ export function TodayTrack({
         </button>
         <button className="btn btn-blue btn-xl" type="button" onClick={speakPhonics} disabled={busy === 'phonics'}>
           {busy === 'phonics' ? '拼讀中…' : '自然發音拼讀'}
+        </button>
+        <button className="btn btn-green btn-xl" type="button" onClick={speakLetters} disabled={busy === 'letters'} data-testid="spell-letters">
+          {busy === 'letters' ? '讀緊…' : '逐個字母讀'}
         </button>
         <button className="btn btn-red btn-xl" type="button" onClick={onStartSpell}>
           開始拼字大挑戰

@@ -21,10 +21,53 @@ export function cantonese(text: string, onStart?: () => void): SpeechPart {
   };
 }
 
+/** One short phrase per utterance, so a long line does not come out stiff. */
+export function cantoneseBits(text: string): SpeechPart[] {
+  const bits = text
+    .split(/[，。！？、]+/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  const phrases = bits.length > 0 ? bits : [text.trim()].filter((part) => part.length > 0);
+  return phrases.map((bit) => cantonese(bit));
+}
+
+/** Cantonese phrases stay zh-HK. English words, including names, stay en-US. */
+export function mixedSpeech(text: string): SpeechPart[] {
+  const parts: SpeechPart[] = [];
+  const pattern = /[A-Za-z]+/g;
+  let last = 0;
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    const before = text.slice(last, match.index);
+    if (before.trim()) parts.push(...cantoneseBits(before));
+    parts.push({ text: match[0], lang: 'en-US', rate: 0.82 });
+    last = match.index + match[0].length;
+  }
+  const after = text.slice(last);
+  if (after.trim()) parts.push(...cantoneseBits(after));
+  if (parts.length === 0 && text.trim()) parts.push(...cantoneseBits(text));
+  return parts;
+}
+
 let generation = 0;
 
+function voiceLang(voice: SpeechSynthesisVoice): string {
+  return voice.lang.toLowerCase().replaceAll('_', '-');
+}
+
+function isMandarinVoice(voice: SpeechSynthesisVoice): boolean {
+  const lang = voiceLang(voice);
+  const name = voice.name.toLowerCase();
+  return (
+    lang.startsWith('zh-cn') ||
+    lang.startsWith('zh-tw') ||
+    lang.includes('cmn') ||
+    /mandarin|putonghua|ting-ting|tingting|meijia|國語|普通话|普通話/.test(name)
+  );
+}
+
 function isCantoneseVoice(voice: SpeechSynthesisVoice): boolean {
-  const lang = voice.lang.toLowerCase().replaceAll('_', '-');
+  if (isMandarinVoice(voice)) return false;
+  const lang = voiceLang(voice);
   const name = voice.name.toLowerCase();
   return (
     lang === 'zh-hk' ||

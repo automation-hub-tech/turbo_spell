@@ -27,7 +27,7 @@ type SpellContextValue = {
   markRemembered: (childId: ChildId, wordId: string) => void;
   markNeedsPractice: (childId: ChildId, wordId: string) => void;
   redeem: (childId: ChildId, dessertId: string) => RedeemResult;
-  logRedemption: (childId: ChildId, name: string, atIso: string) => string | null;
+  logRedemption: (childId: ChildId, name: string, cost: number, atIso: string) => string | null;
   setCoinsPerCorrect: (value: number) => void;
   saveWord: (word: Word, isNew: boolean) => string | null;
   deleteWord: (id: string) => string | null;
@@ -186,26 +186,30 @@ export function SpellProvider({ children }: { children: ReactNode }) {
         });
         return { ok: true, nameZh: dessert.nameZh, nameEn: dessert.nameEn, price: dessert.price, total };
       },
-      logRedemption(childId, name, atIso) {
+      logRedemption(childId, name, cost, atIso) {
         const trimmed = name.trim().slice(0, 40);
-        if (!trimmed) return '請寫甜品名字。';
+        if (!trimmed) return '請寫獎品名字。';
+        if (!Number.isInteger(cost) || cost < 0 || cost > 9999) return '請寫金幣數目。';
         const at = new Date(atIso);
         if (Number.isNaN(at.getTime())) return '請揀一個日期和時間。';
         const prev = dataRef.current;
         const child = prev.children[childId];
+        if (child.coins < cost) return `金幣唔夠呀，仲差 ${cost - child.coins} 個。`;
+        const total = child.coins - cost;
         commit({
           ...prev,
           children: {
             ...prev.children,
             [childId]: {
               ...child,
+              coins: total,
               redemptions: [
                 {
                   id: newId('redeem'),
-                  dessertId: 'manual',
+                  dessertId: 'reward',
                   nameZh: trimmed,
                   nameEn: '',
-                  price: 0,
+                  price: cost,
                   at: at.toISOString(),
                 },
                 ...child.redemptions,

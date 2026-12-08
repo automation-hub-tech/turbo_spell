@@ -5,7 +5,7 @@ import { useSpell } from '../context/SpellContext';
 import { CATEGORY_COLORS } from '../data/words';
 import { dayLabel } from '../data/schedule';
 import { HINTED_REPLIES, RIGHT_REPLIES, WRONG_REPLIES, pickOne } from '../speech/replies';
-import { cantonese, speakSequence, stopSpeech } from '../speech/speak';
+import { cantonese, mixedSpeech, speakSequence, stopSpeech } from '../speech/speak';
 import { CHILDREN, type ChildId, type Word } from '../types';
 
 type Tile = { id: string; letter: string; distractor: boolean };
@@ -168,7 +168,7 @@ export function SpellingChallenge({
         input: board.input.startsWith(letter) ? board.input : letter,
       });
       setMessage('第一個字母放好了。用了提示，這一次拼對也不會算已記住。');
-      speakSequence([cantonese('睇下第一個字母，慢慢嚟。')]);
+      speakSequence(mixedSpeech('睇下頭一個字母。慢慢嚟。'));
     } else if (nextLevel === 2) {
       const chunkIndex = word.phonics.findIndex((chunk) => !chunk.silent && chunk.speak.trim());
       setBoard({ ...board, hinted: true, hintLevel: 2 });
@@ -176,13 +176,13 @@ export function SpellingChallenge({
       setMessage('看看發音的第一段。用了提示，要再試一次不用提示才算記住。');
       const chunk = word.phonics[chunkIndex];
       speakSequence([
-        cantonese('聽下呢一段。'),
+        cantonese('聽下呢段。'),
         { text: chunk?.speak || word.english, lang: 'en-US', rate: 0.75, onStart: () => setHighlight(chunkIndex) },
       ]);
     } else {
       setBoard({ ...board, hinted: true, hintLevel: 3 });
       setMessage('淡淡的字母是答案影子。這一次仍然不算記住，也不會有金幣。');
-      speakSequence([cantonese('字母影子出嚟啦，你自己擺多次試下。')]);
+      speakSequence(mixedSpeech('字母影子出嚟啦。你自己擺多次試下。'));
     }
     setPhase('play');
   };
@@ -224,7 +224,7 @@ export function SpellingChallenge({
     if (answer.length < word.english.length) {
       setPhase('short');
       setMessage('還沒拼完喔，每個格子都放上字母再衝線。');
-      speakSequence([cantonese('仲未拼完呀，繼續加油！')]);
+      speakSequence(mixedSpeech('仲未拼完呀。繼續加油！'));
       return;
     }
 
@@ -236,7 +236,7 @@ export function SpellingChallenge({
       setSpoken(line);
       setPhase('wrong');
       setMessage(`${line} 小提示：開頭字母是 ${first}。這個字先放進特訓清單。`);
-      speakSequence([cantonese(line)]);
+      speakSequence(mixedSpeech(line));
       return;
     }
 
@@ -247,7 +247,7 @@ export function SpellingChallenge({
       setSpoken(line);
       setPhase('hinted-win');
       setMessage(`${name} 拼對了！這次用了提示，所以先放進特訓清單。按「重新開始」，不用提示再拼對，才算記住。`);
-      speakSequence([cantonese(line)]);
+      speakSequence(mixedSpeech(line));
       return;
     }
 
@@ -260,18 +260,18 @@ export function SpellingChallenge({
       setSpoken(cheerLine);
       setPhase('win');
       setMessage(`${cheerLine} 練習不會加金幣。`);
-      speakSequence([cantonese(cheerLine), { text: 'Well done!', lang: 'en-US', rate: 0.95 }]);
+      speakSequence([...mixedSpeech(cheerLine), { text: 'Well done!', lang: 'en-US', rate: 0.95 }]);
       return;
     }
 
     const result = awardDailyClean(childId, word.id, playDate);
     if (result.type === 'awarded') {
-      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣，而家有 ${result.total} 個。`;
+      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣。而家有 ${result.total} 個。`;
       setSpoken(praise);
       setCelebration(praise);
       setPhase('win');
       setMessage(praise);
-      speakSequence([cantonese(praise), { text: 'Great job!', lang: 'en-US', rate: 0.95 }]);
+      speakSequence([...mixedSpeech(praise), { text: 'Great job!', lang: 'en-US', rate: 0.95 }]);
       return;
     }
     setMessage(dayName === '今天' ? '今日金幣已經拿過了，再練習不會再加金幣。' : '這一天的金幣已經拿過了，再練習不會再加金幣。');

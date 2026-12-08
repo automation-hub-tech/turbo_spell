@@ -231,6 +231,30 @@ img.word-art {
   margin: 8px 0;
   text-align: center;
 }
+.letter-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.letter-row span {
+  min-width: 46px;
+  height: 54px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.letter-row span.on {
+  background: var(--yellow);
+}
 .chinese-display {
   font-size: clamp(2rem, 5vw, 3rem);
   font-weight: 700;
@@ -516,12 +540,14 @@ button.phonics-chunk {
 }
 .log-form {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1.3fr 0.7fr 1.3fr auto;
   gap: 8px;
   align-items: end;
   margin-bottom: 12px;
 }
 .log-form .feedback { grid-column: 1 / -1; }
+.racer-card .log-form { grid-template-columns: 1fr 1fr; }
+.racer-card .log-form button { grid-column: 1 / -1; }
 .empty { font-size: 1.15rem; background: #f8f9fa; border-radius: 16px; padding: 12px; }
 
 .anchor-line {
@@ -645,6 +671,8 @@ input::placeholder { color: #8a7560; opacity: 1; }
 
 @media (max-width: 860px) {
   .profile-grid, .shop-grid, .list-grid, .racer-grid, .challenge-head { grid-template-columns: 1fr; }
+  .log-form { grid-template-columns: 1fr 1fr; }
+  .log-form button { grid-column: 1 / -1; }
   .art-small { margin: 0 auto; }
   .topbar { flex-wrap: wrap; align-items: center; row-gap: 8px; }
   .brand { flex: 1 1 12.5rem; min-width: 12.5rem; }
