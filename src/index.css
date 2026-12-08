@@ -200,7 +200,7 @@ button:disabled {
 }
 .track-panel .actions,
 .track-panel .phonics,
-.track-panel .spell-align,
+.track-panel .row-controls,
 .track-panel .today-summary,
 .track-panel .spell-target,
 .track-panel .tip { align-self: stretch; }
@@ -236,49 +236,51 @@ img.word-art {
   background: var(--yellow);
   border-radius: 18px;
 }
-.spell-align {
-  display: grid;
-  gap: 8px 6px;
-  width: 100%;
-  align-self: stretch;
-  margin: 0 0 8px;
+.letter-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 4px;
 }
-.spell-align button.letter-tile,
-.spell-align button.phonics-chunk {
+.letter-row button {
   appearance: none;
   font: inherit;
   color: inherit;
   cursor: pointer;
-  box-sizing: border-box;
-  min-width: 0;
-  width: 100%;
-  max-width: none;
-  min-height: 52px;
-  height: auto;
-  margin: 0;
-  padding: 4px 2px;
+  min-width: 54px;
+  height: 64px;
+  padding: 0 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 4px solid var(--ink);
   border-radius: 16px;
   background: #fff;
-  font-size: clamp(0.95rem, 5vw, 2rem);
+  font-size: 2rem;
   font-weight: 700;
-  box-shadow: none;
-  transform: none;
-}
-.spell-align button.letter-tile {
   text-transform: uppercase;
 }
-.spell-align button.letter-tile.on,
-.spell-align button.phonics-chunk.on {
+.letter-row button.on {
   background: var(--yellow);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
 }
-.track-panel > button.phonics-chunk.blend {
-  min-width: 0;
-  max-width: 100%;
+.row-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
   margin: 0 0 8px;
+}
+.row-controls .btn {
+  width: 100%;
+}
+.row-controls .btn span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 .chinese-display {
   font-size: clamp(2rem, 5vw, 3rem);
@@ -709,15 +711,6 @@ input::placeholder { color: #8a7560; opacity: 1; }
   .coin-pill, .who-pill { min-height: 48px; font-size: 1.15rem; }
 }
 @media (max-width: 520px) {
-  .spell-align { gap: 6px 4px; }
-  .spell-align button.letter-tile,
-  .spell-align button.phonics-chunk {
-    min-height: 44px;
-    border-width: 3px;
-    border-radius: 12px;
-    font-size: clamp(0.85rem, 4.4vw, 1.45rem);
-    padding: 2px 1px;
-  }
   .page { width: min(1120px, calc(100% - 16px)); padding-top: 12px; }
   .panel { padding: 14px 12px; overflow: visible; }
   .slots {

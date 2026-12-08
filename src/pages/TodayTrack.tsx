@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
-import { phonicsColumns } from '../data/phonicsAlign';
 import { CATEGORY_COLORS } from '../data/words';
 import { cantonese, letterName, mixedSpeech, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
@@ -161,18 +161,12 @@ export function TodayTrack({
       <h3 className={letterOn === 'word' ? 'word-display on' : 'word-display'} data-testid="today-word">
         {word.display}
       </h3>
-      <div
-        className="spell-align"
-        data-testid="letter-row"
-        aria-label={word.english}
-        style={{ gridTemplateColumns: `repeat(${word.english.length}, minmax(0, 1fr))` }}
-      >
+      <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
         {word.english.split('').map((letter, index) => (
           <button
             key={`${letter}-${index}`}
             type="button"
-            className={letterOn === index || letterOn === 'word' ? 'letter-tile on' : 'letter-tile'}
-            style={{ gridColumn: index + 1, gridRow: 1 }}
+            className={letterOn === index || letterOn === 'word' ? 'on' : ''}
             data-testid={`letter-${index}`}
             onClick={() => speakOneLetter(index)}
             aria-label={`讀 ${letterName(letter)}`}
@@ -180,32 +174,30 @@ export function TodayTrack({
             {letter}
           </button>
         ))}
-        {phonicsColumns(word.english, word.phonics).map((span) => {
-          const chunk = word.phonics[span.index];
-          return (
-            <button
-              key={`chunk-${span.index}`}
-              type="button"
-              className={highlight === span.index ? 'phonics-chunk on' : 'phonics-chunk'}
-              style={{ gridColumn: `${span.start + 1} / span ${span.span}`, gridRow: 2 }}
-              data-testid={`chunk-${span.index}`}
-              data-span={span.span}
-              onClick={() => speakChunk(span.index)}
-              aria-label={chunk.silent ? `${chunk.grapheme}，呢個字母唔出聲` : `讀 ${chunk.grapheme}`}
-            >
-              {chunk.silent ? <s>{chunk.grapheme}</s> : chunk.grapheme}
-            </button>
-          );
-        })}
+      </p>
+      <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={() => speakEnglish(false)} />
+      <div className="row-controls" data-testid="row-controls">
+        <button
+          className="btn btn-green btn-xl"
+          type="button"
+          onClick={speakLetters}
+          disabled={busy === 'letters'}
+          data-testid="spell-letters"
+        >
+          {busy === 'letters' ? '讀緊…' : '單個字母讀'}
+          <span>逐個字母 · {word.english.toUpperCase().split('').join(' ')}</span>
+        </button>
+        <button
+          className="btn btn-blue btn-xl"
+          type="button"
+          onClick={speakPhonics}
+          disabled={busy === 'phonics'}
+          data-testid="spell-phonics"
+        >
+          {busy === 'phonics' ? '拼讀中…' : '自然發音'}
+          <span>{word.phonics.map((chunk) => chunk.grapheme).join(' - ')}</span>
+        </button>
       </div>
-      <button
-        type="button"
-        className={highlight === 'blend' ? 'phonics-chunk blend on' : 'phonics-chunk blend'}
-        onClick={() => speakEnglish(false)}
-        aria-label={`讀 ${word.english}`}
-      >
-        {word.english}
-      </button>
       <p className="chinese-display">{word.chinese}</p>
       {word.plural && (
         <p className="spell-target">
@@ -222,12 +214,6 @@ export function TodayTrack({
       <div className="actions">
         <button className="btn btn-yellow btn-xl" type="button" onClick={() => speakEnglish(true)} disabled={busy === 'word'}>
           {busy === 'word' ? '朗讀中…' : '朗讀單字'}
-        </button>
-        <button className="btn btn-blue btn-xl" type="button" onClick={speakPhonics} disabled={busy === 'phonics'}>
-          {busy === 'phonics' ? '拼讀中…' : '自然發音拼讀'}
-        </button>
-        <button className="btn btn-green btn-xl" type="button" onClick={speakLetters} disabled={busy === 'letters'} data-testid="spell-letters">
-          {busy === 'letters' ? '讀緊…' : '逐個字母讀'}
         </button>
         <button className="btn btn-red btn-xl" type="button" onClick={onStartSpell}>
           開始拼字大挑戰
