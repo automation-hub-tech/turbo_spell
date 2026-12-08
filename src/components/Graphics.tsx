@@ -42,12 +42,68 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
   );
 }
 
+function JasperFormula() {
+  const black = '#161616';
+  const teal = '#14b8a6';
+  return (
+    <svg className="race-car" viewBox="0 0 360 170" role="img" aria-label="Jasper 的黑綠色賽車">
+      <ellipse cx="186" cy="156" rx="120" ry="7" fill="#1a1208" opacity="0.12" />
+      <ellipse cx="96" cy="116" rx="18" ry="24" fill={black} stroke={ink} strokeWidth="4" />
+      <ellipse cx="96" cy="116" rx="6" ry="8" fill={teal} stroke={ink} strokeWidth="3" />
+      <ellipse cx="250" cy="114" rx="16" ry="20" fill={black} stroke={ink} strokeWidth="4" />
+      <ellipse cx="250" cy="114" rx="6" ry="7" fill={teal} stroke={ink} strokeWidth="3" />
+      <path
+        d="M108 122
+           L108 70
+           L190 62
+           C214 56 230 46 250 48
+           C292 50 322 60 336 68
+           L344 74
+           L344 88
+           L318 92
+           L196 104
+           L116 122 Z"
+        fill={black}
+        stroke={ink}
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M148 100
+           C166 80 214 76 250 86
+           L270 96
+           C230 112 180 116 150 108 Z"
+        fill={teal}
+        stroke={ink}
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="236" cy="66" rx="20" ry="10" fill="#0c0c0c" stroke={ink} strokeWidth="3" />
+      <rect x="92" y="14" width="16" height="64" rx="4" fill={black} stroke={ink} strokeWidth="4" />
+      <rect x="184" y="12" width="16" height="58" rx="4" fill={black} stroke={ink} strokeWidth="4" />
+      <rect x="96" y="16" width="100" height="16" rx="4" fill={black} stroke={ink} strokeWidth="4" />
+      <rect x="100" y="42" width="92" height="22" rx="4" fill={black} stroke={ink} strokeWidth="4" />
+      <rect x="330" y="78" width="22" height="10" rx="3" fill={black} stroke={ink} strokeWidth="4" />
+      <rect x="344" y="70" width="10" height="26" rx="3" fill={teal} stroke={ink} strokeWidth="4" />
+      <path d="M160 100 L148 120" stroke={black} strokeWidth="7" strokeLinecap="round" />
+      <path d="M300 90 L312 118" stroke={black} strokeWidth="7" strokeLinecap="round" />
+      <ellipse cx="128" cy="124" rx="16" ry="30" fill={black} stroke={ink} strokeWidth="4" />
+      <ellipse cx="150" cy="126" rx="28" ry="32" fill={black} stroke={ink} strokeWidth="4" />
+      <ellipse cx="150" cy="126" rx="11" ry="13" fill={teal} stroke={ink} strokeWidth="3" />
+      <ellipse cx="286" cy="126" rx="14" ry="24" fill={black} stroke={ink} strokeWidth="4" />
+      <ellipse cx="306" cy="128" rx="24" ry="28" fill={black} stroke={ink} strokeWidth="4" />
+      <ellipse cx="306" cy="128" rx="9" ry="11" fill={teal} stroke={ink} strokeWidth="3" />
+    </svg>
+  );
+}
+
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
-  const papaya = driver === 'darren';
-  const body = papaya ? '#ff8000' : '#e7edf2';
-  const accent = papaya ? '#1a1208' : '#14b8a6';
-  const rim = papaya ? '#ffd000' : '#14b8a6';
-  const number = papaya ? '1' : '2';
+  if (driver === 'jasper') return <JasperFormula />;
+  const papaya = true;
+  const body = '#ff8000';
+  const accent = '#1a1208';
+  const rim = '#ffd000';
+  const number = '1';
   const checks = [];
   for (let row = 0; row < 4; row += 1) {
     for (let col = 0; col < 4; col += 1) {
