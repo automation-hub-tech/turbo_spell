@@ -94,6 +94,27 @@ export function TodayTrack({
     speakSequence(parts, finishSpeech);
   };
 
+  const speakBigWord = () => {
+    const shown = word.display
+      .split('/')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+    const words = shown.length > 0 ? shown : [spokenWord(word.display, word.english)];
+    setBusy('word');
+    setHighlight('blend');
+    setLetterOn('word');
+    const parts: SpeechPart[] = words.map((text) => ({
+      text,
+      lang: 'en-US',
+      rate: 0.84,
+      onStart: () => {
+        setHighlight('blend');
+        setLetterOn('word');
+      },
+    }));
+    speakSequence(parts, finishSpeech);
+  };
+
   const speakLetters = () => {
     const letters = word.english.split('');
     const parts: SpeechPart[] = letters.map((letter, index) => ({
@@ -136,9 +157,15 @@ export function TodayTrack({
         {word.category}
         {word.categoryEn ? ` · ${word.categoryEn}` : ''}
       </p>
-      <h3 className="word-display" data-testid="today-word">
+      <button
+        type="button"
+        className={letterOn === 'word' ? 'word-display on' : 'word-display'}
+        data-testid="today-word"
+        onClick={speakBigWord}
+        aria-label={`讀 ${spokenWord(word.display, word.english)}`}
+      >
         {word.display}
-      </h3>
+      </button>
       <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
         {word.english.split('').map((letter, index) => (
           <span key={`${letter}-${index}`} className={letterOn === index || letterOn === 'word' ? 'on' : ''}>
