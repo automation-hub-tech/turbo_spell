@@ -6,6 +6,49 @@ export type SpeechPart = {
   onStart?: () => void;
 };
 
+/**
+ * Letter names, not the characters. A lone "H" is spoken as "capital H".
+ * These words are the names only: aitch, ay, en, dee.
+ */
+const LETTER_NAMES: Record<string, string> = {
+  a: 'ay',
+  b: 'bee',
+  c: 'see',
+  d: 'dee',
+  e: 'ee',
+  f: 'eff',
+  g: 'jee',
+  h: 'aitch',
+  i: 'eye',
+  j: 'jay',
+  k: 'kay',
+  l: 'ell',
+  m: 'em',
+  n: 'en',
+  o: 'oh',
+  p: 'pee',
+  q: 'cue',
+  r: 'ar',
+  s: 'ess',
+  t: 'tee',
+  u: 'you',
+  v: 'vee',
+  w: 'double you',
+  x: 'ex',
+  y: 'why',
+  z: 'zee',
+};
+
+export function letterName(letter: string): string {
+  return LETTER_NAMES[letter.toLowerCase()] ?? letter.toLowerCase();
+}
+
+/** The word as the child sees it, without a plural note such as "Foot / Feet". */
+export function spokenWord(display: string, english: string): string {
+  const shown = display.split('/')[0]?.trim();
+  return shown || english;
+}
+
 /** Cheerful Cantonese defaults. English lines stay on en-US. */
 export const CANTONESE_LANG = 'zh-HK';
 export const CANTONESE_RATE = 1.02;

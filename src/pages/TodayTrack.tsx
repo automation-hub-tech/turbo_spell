@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
 import { CATEGORY_COLORS } from '../data/words';
-import { cantonese, mixedSpeech, speakSequence, stopSpeech, type SpeechPart } from '../speech/speak';
+import { cantonese, letterName, mixedSpeech, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
 
 export function TodayTrack({
@@ -97,16 +97,16 @@ export function TodayTrack({
   const speakLetters = () => {
     const letters = word.english.split('');
     const parts: SpeechPart[] = letters.map((letter, index) => ({
-      text: letter.toUpperCase(),
+      text: letterName(letter),
       lang: 'en-US',
-      rate: 0.8,
+      rate: 0.86,
       onStart: () => {
         setHighlight(null);
         setLetterOn(index);
       },
     }));
     parts.push({
-      text: word.english,
+      text: spokenWord(word.display, word.english),
       lang: 'en-US',
       rate: 0.84,
       onStart: () => {
