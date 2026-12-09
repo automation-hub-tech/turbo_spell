@@ -18,7 +18,7 @@ if (!root) throw new Error('找不到頁面根節點');
 createRoot(root).render(
   <StrictMode>
     <SpellProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
         <App />
       </BrowserRouter>
     </SpellProvider>

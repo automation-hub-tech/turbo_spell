@@ -75,7 +75,7 @@ function Fallback({ title }: { title: string }) {
 
 export function WordArt({ illustration, title }: { illustration: string; title: string }) {
   if (!pictures.has(illustration)) return <Fallback title={title} />;
-  return <img className="word-art" src={`/art/${illustration}.jpg`} alt={title} />;
+  return <img className="word-art" src={`${import.meta.env.BASE_URL}art/${illustration}.jpg`} alt={title} />;
 }
 
 export function DessertArt({ icon, title }: { icon: string; title: string }) {
