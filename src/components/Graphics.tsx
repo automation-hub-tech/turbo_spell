@@ -42,15 +42,15 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
   );
 }
 
-// Side view of Mint's "1990s Family Sedan", CC0 1.0.
-// https://mint.gg/free-3d-models/1990s-family-sedan
+// Cartoon side view by Kurt Kaiser, CC0 1.0.
+// https://commons.wikimedia.org/wiki/File:Blue_Car_Side_Animation_Clipart_3D_Render.png
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const darren = driver === 'darren';
   return (
     <img
       className="race-car"
-      src={`${import.meta.env.BASE_URL}art/home-car-${driver}.png`}
-      alt={darren ? 'Darren 的藍色房車' : 'Jasper 的橙色房車'}
+      src={`${import.meta.env.BASE_URL}art/home-cartoon-${driver}.png`}
+      alt={darren ? 'Darren 的藍色卡通車' : 'Jasper 的橙色卡通車'}
     />
   );
 }
