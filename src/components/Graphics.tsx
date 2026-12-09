@@ -42,73 +42,14 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
   );
 }
 
-function Wheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
-  return (
-    <>
-      <circle cx={cx} cy={cy} r={r} fill="#1a1208" />
-      <circle cx={cx} cy={cy} r={r * 0.46} fill="#ff9a1a" />
-    </>
-  );
-}
-
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
-  if (driver === 'darren') {
-    return (
-      <svg className="race-car" viewBox="0 0 320 160" role="img" aria-label="Darren 的藍色開放式賽車">
-        <ellipse cx="160" cy="148" rx="108" ry="7" fill="#1a1208" opacity="0.1" />
-        <path
-          fill="#2f80ed"
-          stroke="#1a1208"
-          strokeWidth="8"
-          strokeLinejoin="round"
-          d="M70 108 C70 86 108 74 146 76 L176 78 C204 74 230 84 268 94 C286 100 292 110 286 118 L250 122 L112 122 C88 122 70 116 70 108 Z"
-        />
-        <path
-          d="M132 82 C132 52 184 50 186 84"
-          fill="none"
-          stroke="#1a1208"
-          strokeWidth="8"
-          strokeLinecap="round"
-        />
-        <path fill="#16325c" d="M142 84 C146 68 172 66 176 84 L164 96 L146 96 Z" />
-        <path
-          fill="#2f80ed"
-          stroke="#1a1208"
-          strokeWidth="7"
-          strokeLinejoin="round"
-          d="M36 62 H62 V74 H52 V104 H40 V74 H36 Z"
-        />
-        <path fill="#2f80ed" stroke="#1a1208" strokeWidth="6" d="M52 78 H78 V90 H52 Z" />
-        <path fill="#2f80ed" stroke="#1a1208" strokeWidth="6" d="M258 114 H304 V124 H258 Z" />
-        <Wheel cx={96} cy={116} r={28} />
-        <Wheel cx={232} cy={116} r={24} />
-      </svg>
-    );
-  }
+  const darren = driver === 'darren';
   return (
-    <svg className="race-car" viewBox="0 0 320 160" role="img" aria-label="Jasper 的橙色跑車">
-      <ellipse cx="160" cy="148" rx="112" ry="7" fill="#1a1208" opacity="0.1" />
-      <path
-        fill="#ff7a18"
-        stroke="#1a1208"
-        strokeWidth="8"
-        strokeLinejoin="round"
-        d="M52 116 C40 116 34 100 48 90 L86 82 C112 68 146 46 188 44 C230 42 266 58 292 80 C306 92 308 110 296 118 L78 118 Z"
-      />
-      <path
-        fill="#d7eefc"
-        stroke="#1a1208"
-        strokeWidth="6"
-        strokeLinejoin="round"
-        d="M168 58 C198 52 236 64 248 82 L218 92 C196 78 172 74 158 80 Z"
-      />
-      <path fill="#ff7a18" stroke="#1a1208" strokeWidth="7" strokeLinejoin="round" d="M46 58 H92 L100 78 H40 Z" />
-      <path d="M108 100 H248" stroke="#fff4e0" strokeWidth="9" strokeLinecap="round" />
-      <circle cx="286" cy="96" r="7" fill="#ffe14a" stroke="#1a1208" strokeWidth="4" />
-      <circle cx="58" cy="98" r="6" fill="#ff5a4a" stroke="#1a1208" strokeWidth="4" />
-      <Wheel cx={96} cy={116} r={24} />
-      <Wheel cx={236} cy={116} r={24} />
-    </svg>
+    <img
+      className="race-car"
+      src={`${import.meta.env.BASE_URL}art/home-${driver}-car.png`}
+      alt={darren ? 'Darren 的藍色開放式賽車' : 'Jasper 的橙色跑車'}
+    />
   );
 }
 
