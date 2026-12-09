@@ -57,7 +57,7 @@ const family = { category: '家人', categoryEn: 'Family' };
 const classroom = { category: '課室', categoryEn: 'Classroom' };
 
 /**
- * Ordered Primary 1 bank. 2026-12-07 is index 0: Hand.
+ * Ordered Primary 1 bank. 2026-12-09 is index 0: Hand.
  * Later days follow this order unless Admin sets a date override.
  */
 export const SEED_WORDS: Word[] = [

@@ -30,7 +30,7 @@ Saved per child: coin balance, daily completion, remembered / needs-practice lis
 
 ## Daily words
 
-Hong Kong dates (`Asia/Hong_Kong`). The bank starts on **2026-12-07** with **Hand（手）**. Later days follow the ordered bank. After the last word, the schedule wraps. Admin can override any date.
+Hong Kong dates (`Asia/Hong_Kong`). The bank starts on **2026-12-09** with **Hand（手）**. Later days follow the ordered bank. After the last word, the schedule wraps. Admin can override any date.
 
 A clean spelling (no hint on that attempt) marks the word **已記住** and, for today's word, awards coins once. The default reward is 3 and can be changed in Admin. Hints or a wrong full answer keep the word on the **未記住** list. Practice mode never adds coins.
 

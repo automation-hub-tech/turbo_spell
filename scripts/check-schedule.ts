@@ -9,13 +9,15 @@ assert.equal(first?.plural, undefined);
 assert.equal(first?.chinese, '手');
 assert.equal(first?.english, 'hand');
 
-const second = wordForDate('2026-12-08', SEED_WORDS, {});
+assert.equal(SCHEDULE_START, '2026-12-09');
+
+const second = wordForDate('2026-12-10', SEED_WORDS, {});
 assert.equal(second?.id, 'head');
 
-const overridden = wordForDate(SCHEDULE_START, SEED_WORDS, { '2026-12-07': 'nose' });
+const overridden = wordForDate(SCHEDULE_START, SEED_WORDS, { '2026-12-09': 'nose' });
 assert.equal(overridden?.id, 'nose');
 
-const before = wordForDate('2026-12-06', SEED_WORDS, {});
+const before = wordForDate('2026-12-08', SEED_WORDS, {});
 assert.equal(before?.id, 'hand');
 
 assert.ok(SEED_WORDS.length >= 28, `expected several weeks of words, got ${SEED_WORDS.length}`);

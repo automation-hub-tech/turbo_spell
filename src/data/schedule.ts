@@ -1,7 +1,7 @@
 import type { Word } from '../types';
 
 /** First curriculum day. Index 0 in the ordered word bank. */
-export const SCHEDULE_START = '2026-12-07';
+export const SCHEDULE_START = '2026-12-09';
 
 const HK_OFFSET = '+08:00';
 
@@ -81,7 +81,7 @@ export function addDays(isoDate: string, days: number): string {
 }
 
 /**
- * Ordered bank, one word per Hong Kong calendar day from 2026-12-07.
+ * Ordered bank, one word per Hong Kong calendar day from 2026-12-09.
  * A per-date override wins. Dates before the start stay on word 1.
  * After the bank ends, the schedule wraps so there is always a word.
  */
