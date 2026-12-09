@@ -43,26 +43,20 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
 }
 
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
-  const papaya = driver === 'darren';
-  const body = papaya ? '#ff8000' : '#161616';
-  const rim = papaya ? '#ffd000' : '#14b8a6';
+  const darren = driver === 'darren';
+  const body = darren ? '#e23b2f' : '#2f6bff';
+  const hub = darren ? '#ffd000' : '#d7fff4';
   return (
-    <svg className="race-car" viewBox="0 20 640 450" role="img" aria-label={papaya ? 'Darren 的橙色賽車' : 'Jasper 的黑綠色賽車'}>
-      <ellipse cx="320" cy="448" rx="250" ry="10" fill="#1a1208" opacity="0.12" />
-      <path
-        fill="#e7f6ff"
-        d="M232 192H116.93l38.4-96H232zm48 0V96h89.24l76.8 96z"
-      />
-      <path
-        fill={body}
-        fillRule="evenodd"
-        d="M544 192h-16L419.22 56.02A64.03 64.03 0 0 0 369.24 32H155.33c-26.17 0-49.7 15.93-59.42 40.23L48 194.26C20.44 201.4 0 226.21 0 256v112c0 8.84 7.16 16 16 16h48c0 53.02 42.98 96 96 96s96-42.98 96-96h128c0 53.02 42.98 96 96 96s96-42.98 96-96h48c8.84 0 16-7.16 16-16v-80c0-53.02-42.98-96-96-96M232 192H116.93l38.4-96H232zm48 0V96h89.24l76.8 96z"
-      />
-      {!papaya && <path d="M220 270 H420" stroke="#14b8a6" strokeWidth="18" strokeLinecap="round" />}
-      <circle cx="160" cy="384" r="48" fill="#1a1208" />
-      <circle cx="160" cy="384" r="22" fill={rim} />
-      <circle cx="480" cy="384" r="48" fill="#1a1208" />
-      <circle cx="480" cy="384" r="22" fill={rim} />
+    <svg className="race-car" viewBox="0 5 24 14.6" role="img" aria-label={darren ? 'Darren 的紅色小車' : 'Jasper 的藍色小車'}>
+      <ellipse cx="12" cy="18.7" rx="9" ry="0.4" fill="#1a1208" opacity="0.12" />
+      <circle cx="6" cy="16.15" r="2.35" fill="#1a1208" />
+      <circle cx="18" cy="16.15" r="2.35" fill="#1a1208" />
+      {/* Hatchback cabin and hood from Material Design Icons (Pictogrammers, Apache-2.0). */}
+      <path fill={body} d="M16 6H6l-5 6v3h22v-3c0-1.11-.89-2-2-2h-2z" />
+      <path fill="#e7f6ff" d="M6.5 7.5h4V10h-6z" />
+      <path fill="#e7f6ff" d="M12 7.5h3.5l1.96 2.5H12z" />
+      <circle cx="6" cy="16.15" r="1.05" fill={hub} />
+      <circle cx="18" cy="16.15" r="1.05" fill={hub} />
     </svg>
   );
 }
