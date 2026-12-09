@@ -527,7 +527,7 @@ button.phonics-chunk {
   padding: 12px;
   box-shadow: 4px 4px 0 var(--ink);
 }
-.dessert-card h3 span, .word-chips small, .history span, .word-admin-row span {
+.dessert-card h3 span, .word-chips small, .history span, .word-admin-row span:not(.order) {
   display: block;
   font-weight: 500;
   font-size: 1rem;
@@ -622,14 +622,18 @@ input::placeholder { color: #8a7560; opacity: 1; }
 .word-admin-list { list-style: none; padding: 0; display: grid; gap: 10px; }
 .word-admin-row { width: 100%; }
 .order {
-  width: 42px;
-  height: 42px;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--yellow);
   border: 3px solid var(--ink);
   font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-align: center;
 }
 .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .row-actions .btn { min-height: 48px; padding: 8px 10px; box-shadow: 3px 3px 0 var(--ink); }
