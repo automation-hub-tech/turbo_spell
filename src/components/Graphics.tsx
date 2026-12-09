@@ -1,3 +1,5 @@
+import { CHILDREN } from '../types';
+
 const ink = '#1a1208';
 
 export function TurboMark({ size = 74 }: { size?: number }) {
@@ -43,20 +45,36 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
 }
 
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
-  const darren = driver === 'darren';
-  const body = darren ? '#e23b2f' : '#2f6bff';
-  const hub = darren ? '#ffd000' : '#d7fff4';
+  const child = CHILDREN[driver];
   return (
-    <svg className="race-car" viewBox="0 5 24 14.6" role="img" aria-label={darren ? 'Darren 的紅色小車' : 'Jasper 的藍色小車'}>
-      <ellipse cx="12" cy="18.7" rx="9" ry="0.4" fill="#1a1208" opacity="0.12" />
-      <circle cx="6" cy="16.15" r="2.35" fill="#1a1208" />
-      <circle cx="18" cy="16.15" r="2.35" fill="#1a1208" />
-      {/* Hatchback cabin and hood from Material Design Icons (Pictogrammers, Apache-2.0). */}
-      <path fill={body} d="M16 6H6l-5 6v3h22v-3c0-1.11-.89-2-2-2h-2z" />
-      <path fill="#e7f6ff" d="M6.5 7.5h4V10h-6z" />
-      <path fill="#e7f6ff" d="M12 7.5h3.5l1.96 2.5H12z" />
-      <circle cx="6" cy="16.15" r="1.05" fill={hub} />
-      <circle cx="18" cy="16.15" r="1.05" fill={hub} />
+    <svg
+      className="race-car"
+      viewBox="0 0 280 150"
+      role="img"
+      aria-label={driver === 'darren' ? 'Darren 的藍色賽車' : 'Jasper 的橙色賽車'}
+    >
+      <path d="M8 96 H40" stroke={ink} strokeWidth="6" strokeLinecap="round" />
+      <path d="M8 112 H28" stroke={ink} strokeWidth="6" strokeLinecap="round" />
+      <rect x="48" y="78" width="196" height="40" rx="16" fill={child.color} stroke={ink} strokeWidth="5" />
+      <path d="M92 78 L118 42 H176 L208 78" fill={child.color} stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+      <rect x="124" y="50" width="40" height="22" rx="4" fill="#dff3ff" stroke={ink} strokeWidth="4" />
+      <circle cx="98" cy="120" r="20" fill="#222" stroke={ink} strokeWidth="5" />
+      <circle cx="198" cy="120" r="20" fill="#222" stroke={ink} strokeWidth="5" />
+      <circle cx="98" cy="120" r="7" fill="#ffd000" />
+      <circle cx="198" cy="120" r="7" fill="#ffd000" />
+      <text
+        x="150"
+        y="106"
+        textAnchor="middle"
+        fontSize="28"
+        fontWeight="700"
+        fill="#fff"
+        stroke={ink}
+        strokeWidth="2"
+        fontFamily="Fredoka, sans-serif"
+      >
+        {child.number}
+      </text>
     </svg>
   );
 }
