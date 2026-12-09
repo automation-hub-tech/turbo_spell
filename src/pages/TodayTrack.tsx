@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
 import { CATEGORY_COLORS } from '../data/words';
-import { cantonese, letterName, mixedSpeech, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
+import { cantonese, letterName, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
 
 export function TodayTrack({
@@ -64,12 +64,6 @@ export function TodayTrack({
       [{ text: chunk.speak, lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) }],
       finishSpeech,
     );
-  };
-
-  const speakTip = () => {
-    if (!word.tip) return;
-    setBusy('word');
-    speakSequence(mixedSpeech(word.tip), finishSpeech);
   };
 
   const speakPhonics = () => {
@@ -204,12 +198,7 @@ export function TodayTrack({
           <span>複數 {word.plural}</span>
         </p>
       )}
-      {word.tip && (
-        <button className="tip tip-button" type="button" onClick={speakTip}>
-          小提示：{word.tip}
-          <span>點一下聽廣東話</span>
-        </button>
-      )}
+      {word.tip && <p className="tip">小提示：{word.tip}</p>}
       <div className="actions">
         <button className="btn btn-yellow btn-xl" type="button" onClick={speakEnglish} disabled={busy === 'word'} data-testid="read-word">
           {busy === 'word' ? '朗讀中…' : '朗讀單字'}

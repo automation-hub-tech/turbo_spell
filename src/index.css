@@ -323,16 +323,6 @@ img.word-art {
   border-radius: 16px;
   padding: 10px 12px;
 }
-button.tip-button {
-  display: block;
-  width: 100%;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: center;
-}
-.tip-button span { display: block; margin-top: 4px; font-size: 0.95rem; }
-
 .phonics {
   display: flex;
   flex-wrap: wrap;
