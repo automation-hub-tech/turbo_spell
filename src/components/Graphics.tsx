@@ -55,18 +55,10 @@ export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
 
 export function PitHelmet() {
   return (
-    <svg className="race-car" viewBox="0 0 280 150" aria-hidden="true">
-      <ellipse cx="140" cy="128" rx="90" ry="12" fill="#f3d48a" />
-      <path
-        d="M70 92 a70 58 0 0 1 140 0 v24 H70 Z"
-        fill="#ffd000"
-        stroke={ink}
-        strokeWidth="5"
-      />
-      <path d="M78 96 h124 v20 H78 Z" fill="#1a1208" />
-      <rect x="118" y="70" width="44" height="18" rx="4" fill="#e10600" stroke={ink} strokeWidth="4" />
-      <circle cx="104" cy="78" r="8" fill="#fff" stroke={ink} strokeWidth="3" />
-      <path d="M40 118 h36 M204 118 h36" stroke={ink} strokeWidth="8" strokeLinecap="round" />
-    </svg>
+    <img
+      className="race-car"
+      src={`${import.meta.env.BASE_URL}art/home-garage.png`}
+      alt="維修站"
+    />
   );
 }
