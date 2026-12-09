@@ -42,16 +42,33 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
   );
 }
 
-// Cartoon side view by Kurt Kaiser, CC0 1.0.
-// https://commons.wikimedia.org/wiki/File:Blue_Car_Side_Animation_Clipart_3D_Render.png
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
   const darren = driver === 'darren';
+  const body = darren ? '#2f80ed' : '#ff7a18';
   return (
-    <img
+    <svg
       className="race-car"
-      src={`${import.meta.env.BASE_URL}art/home-cartoon-${driver}.png`}
-      alt={darren ? 'Darren 的藍色卡通車' : 'Jasper 的橙色卡通車'}
-    />
+      viewBox="16 12 288 136"
+      role="img"
+      aria-label={darren ? 'Darren 的藍色卡通車' : 'Jasper 的橙色卡通車'}
+    >
+      <ellipse cx="160" cy="142" rx="100" ry="6" fill="#1a1208" opacity="0.1" />
+      <path
+        fill={body}
+        stroke="#1a1208"
+        strokeWidth="8"
+        strokeLinejoin="round"
+        d="M58 108 H246 Q286 108 286 86 V78 Q286 64 262 62 H214 Q204 60 196 44 Q184 24 158 22 H122 Q96 22 84 44 Q76 60 66 62 H54 Q32 64 32 86 V94 Q32 108 58 108 Z"
+      />
+      <rect x="102" y="46" width="34" height="24" rx="6" fill="#e7f6ff" stroke="#1a1208" strokeWidth="5" />
+      <rect x="146" y="46" width="34" height="24" rx="6" fill="#e7f6ff" stroke="#1a1208" strokeWidth="5" />
+      <circle cx="268" cy="84" r="8" fill="#ffe14a" stroke="#1a1208" strokeWidth="4" />
+      <circle cx="48" cy="86" r="7" fill="#ff5a4a" stroke="#1a1208" strokeWidth="4" />
+      <circle cx="96" cy="116" r="22" fill="#1a1208" />
+      <circle cx="96" cy="116" r="10" fill="#ff9a1a" />
+      <circle cx="224" cy="116" r="22" fill="#1a1208" />
+      <circle cx="224" cy="116" r="10" fill="#ff9a1a" />
+    </svg>
   );
 }
 
