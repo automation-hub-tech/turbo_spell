@@ -1,5 +1,3 @@
-import { CHILDREN } from '../types';
-
 const ink = '#1a1208';
 
 export function TurboMark({ size = 74 }: { size?: number }) {
@@ -44,39 +42,16 @@ export function CoinIcon({ size = 42 }: { size?: number }) {
   );
 }
 
+// Side view of Mint's "1990s Family Sedan", CC0 1.0.
+// https://mint.gg/free-3d-models/1990s-family-sedan
 export function RaceCar({ driver }: { driver: 'darren' | 'jasper' }) {
-  const body = CHILDREN[driver].color;
+  const darren = driver === 'darren';
   return (
-    <svg
+    <img
       className="race-car"
-      viewBox="40 50 350 128"
-      role="img"
-      aria-label={driver === 'darren' ? 'Darren 的藍色賽車' : 'Jasper 的橙色賽車'}
-    >
-      <ellipse cx="200" cy="172" rx="130" ry="5" fill="#1a1208" opacity="0.12" />
-      <circle cx="104" cy="136" r="34" fill="#1a1208" />
-      <circle cx="248" cy="136" r="34" fill="#1a1208" />
-      <circle cx="104" cy="136" r="14" fill="#f4f1ea" />
-      <circle cx="248" cy="136" r="14" fill="#f4f1ea" />
-      <circle cx="104" cy="136" r="5" fill="#1a1208" />
-      <circle cx="248" cy="136" r="5" fill="#1a1208" />
-      <path
-        fill={body}
-        stroke={ink}
-        strokeWidth="4"
-        strokeLinejoin="round"
-        d="M52 146 L52 118 Q52 106 74 104 L148 100 L176 64 L228 64 L258 102 L350 108 L360 116 L360 146 L290 146 A42 42 0 0 0 206 146 L146 146 A42 42 0 0 0 62 146 Z"
-      />
-      <path fill={body} stroke={ink} strokeWidth="4" strokeLinejoin="round" d="M310 124 L310 76 L322 76 L322 124 Z" />
-      <path fill={body} stroke={ink} strokeWidth="4" strokeLinejoin="round" d="M334 126 L334 76 L346 76 L346 126 Z" />
-      <path fill={body} stroke={ink} strokeWidth="4" strokeLinejoin="round" d="M300 62 L374 62 L374 78 L300 78 Z" />
-      <path fill="#d7f3ff" d="M160 96 L172 76 L184 76 L176 98 Z" />
-      <path fill="#d7f3ff" d="M190 74 L220 74 L222 98 L184 100 Z" />
-      <path fill="#d7f3ff" d="M234 80 L248 94 L250 100 L238 100 Z" />
-      <path fill="#fff" d="M156 114 H230 V122 H156 Z" />
-      <rect x="56" y="110" width="14" height="8" rx="2" fill="#fff6c2" />
-      <rect x="348" y="122" width="10" height="12" rx="2" fill="#ffd000" />
-    </svg>
+      src={`${import.meta.env.BASE_URL}art/home-car-${driver}.png`}
+      alt={darren ? 'Darren 的藍色房車' : 'Jasper 的橙色房車'}
+    />
   );
 }
 
