@@ -168,7 +168,7 @@ export function SpellingChallenge({
         input: board.input.toLowerCase().startsWith(letter) ? board.input.toUpperCase() : letter.toUpperCase(),
       });
       setMessage('第一個字母放好了。用了提示，這一次拼對也不會算已記住。');
-      speakSequence(mixedSpeech('睇下頭一個字母。慢慢嚟。'));
+      speakSequence(mixedSpeech('睇吓頭一個字母呀。慢慢嚟。'));
     } else if (nextLevel === 2) {
       const chunkIndex = word.phonics.findIndex((chunk) => !chunk.silent && chunk.speak.trim());
       setBoard({ ...board, hinted: true, hintLevel: 2 });
@@ -176,13 +176,13 @@ export function SpellingChallenge({
       setMessage('看看發音的第一段。用了提示，要再試一次不用提示才算記住。');
       const chunk = word.phonics[chunkIndex];
       speakSequence([
-        cantonese('聽下呢段。'),
+        cantonese('聽吓呢段先。'),
         { text: chunk?.speak || word.english, lang: 'en-US', rate: 0.75, onStart: () => setHighlight(chunkIndex) },
       ]);
     } else {
       setBoard({ ...board, hinted: true, hintLevel: 3 });
       setMessage('淡淡的字母是答案影子。這一次仍然不算記住，也不會有金幣。');
-      speakSequence(mixedSpeech('字母影子出嚟啦。你自己擺多次試下。'));
+      speakSequence(mixedSpeech('答案個影子出咗嚟喇。你自己再擺多次試下。'));
     }
     setPhase('play');
   };
@@ -200,7 +200,7 @@ export function SpellingChallenge({
       return;
     }
     speakSequence([
-      { text: chunk.speak, lang: 'en-US', rate: 0.72, pitch: 1.08, onStart: () => setHighlight(index) },
+      { text: chunk.speak, lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) },
     ]);
   };
 
@@ -224,7 +224,7 @@ export function SpellingChallenge({
     if (answer.length < word.english.length) {
       setPhase('short');
       setMessage('還沒拼完喔，每個格子都放上字母再衝線。');
-      speakSequence(mixedSpeech('仲未拼完呀。繼續加油！'));
+      speakSequence(mixedSpeech('仲未拼完喎。每個格都放咗字母先衝線啦！'));
       return;
     }
 
@@ -260,18 +260,18 @@ export function SpellingChallenge({
       setSpoken(cheerLine);
       setPhase('win');
       setMessage(`${cheerLine} 練習不會加金幣。`);
-      speakSequence([...mixedSpeech(cheerLine), { text: 'Well done!', lang: 'en-US', rate: 0.95 }]);
+      speakSequence(mixedSpeech(cheerLine));
       return;
     }
 
     const result = awardDailyClean(childId, word.id, playDate);
     if (result.type === 'awarded') {
-      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣。而家有 ${result.total} 個。`;
+      const praise = `${cheerLine} 你贏到 ${result.coinsWon} 個金幣呀。而家有 ${result.total} 個。`;
       setSpoken(praise);
       setCelebration(praise);
       setPhase('win');
       setMessage(praise);
-      speakSequence([...mixedSpeech(praise), { text: 'Great job!', lang: 'en-US', rate: 0.95 }]);
+      speakSequence(mixedSpeech(praise));
       return;
     }
     setMessage(dayName === '今天' ? '今日金幣已經拿過了，再練習不會再加金幣。' : '這一天的金幣已經拿過了，再練習不會再加金幣。');

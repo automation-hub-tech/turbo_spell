@@ -62,7 +62,7 @@ export function TodayTrack({
       return;
     }
     speakSequence(
-      [{ text: chunk.speak, lang: 'en-US', rate: 0.72, pitch: 1.08, onStart: () => setHighlight(index) }],
+      [{ text: chunk.speak, lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) }],
       finishSpeech,
     );
   };

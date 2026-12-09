@@ -36,4 +36,4 @@ A clean spelling (no hint on that attempt) marks the word **已記住** and, for
 
 ## Speech
 
-`朗讀單字`, `自然發音拼讀`, and `聽發音拼字` call `speechSynthesis` from the button click. English uses `en-US`. Chinese lines use `zh-HK` and spoken Cantonese.
+`朗讀單字`, `自然發音拼讀`, and `聽發音拼字` call `speechSynthesis` from the button click. One zh-HK voice says the Cantonese and the English words. It prefers Sinji, then Tracy, then any other Hong Kong voice.

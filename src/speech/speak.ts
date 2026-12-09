@@ -49,10 +49,10 @@ export function spokenWord(display: string, english: string): string {
   return shown || english;
 }
 
-/** Cheerful Cantonese defaults. English lines stay on en-US. */
+/** One cheerful Hong Kong voice speaks the Cantonese and the English. */
 export const CANTONESE_LANG = 'zh-HK';
 export const CANTONESE_RATE = 1.02;
-export const CANTONESE_PITCH = 1.24;
+export const CANTONESE_PITCH = 1.16;
 
 export function cantonese(text: string, onStart?: () => void): SpeechPart {
   return {
@@ -74,7 +74,7 @@ export function cantoneseBits(text: string): SpeechPart[] {
   return phrases.map((bit) => cantonese(bit));
 }
 
-/** Cantonese phrases stay zh-HK. English words, including names, stay en-US. */
+/** Split a line into Cantonese phrases and English words. One voice says both. */
 export function mixedSpeech(text: string): SpeechPart[] {
   const parts: SpeechPart[] = [];
   const pattern = /[A-Za-z]+/g;
@@ -120,32 +120,37 @@ function isCantoneseVoice(voice: SpeechSynthesisVoice): boolean {
   );
 }
 
-/** Kid-friendly Cantonese first (Sinji, Tracy). Never a Mandarin voice. */
+/** Cheerful Hong Kong first: Sinji, then Tracy, then any other zh-HK voice. */
 function cantoneseScore(voice: SpeechSynthesisVoice): number {
   const name = voice.name.toLowerCase();
+  const lang = voiceLang(voice);
   let score = 0;
   if (/sinji|sin-ji|sin ji/.test(name)) score += 80;
   if (/tracy/.test(name)) score += 60;
+  if (/google/.test(name) && (lang.startsWith('zh-hk') || /粵|粤|cantonese|hong kong|yue/.test(name))) {
+    score += 40;
+  }
   if (/child|kid|girl|female|女/.test(name)) score += 25;
-  if (/google/.test(name)) score += 10;
-  if (/danny|male|男/.test(name)) score -= 8;
+  if (/danny|male|男/.test(name)) score -= 20;
   if (voice.localService) score += 3;
   return score;
 }
 
-function pickVoice(lang: string): SpeechSynthesisVoice | null {
+function bestVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  return voices.slice().sort((a, b) => cantoneseScore(b) - cantoneseScore(a))[0] ?? null;
+}
+
+/**
+ * One voice for the whole sentence. A zh-HK voice can say the Chinese and
+ * the English words, so the app does not switch to a different English voice.
+ */
+function pickSharedVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return null;
-  const want = lang.toLowerCase().replaceAll('_', '-');
-  if (want.startsWith('zh')) {
-    const cantonese = voices.filter(isCantoneseVoice);
-    if (cantonese.length === 0) return null;
-    return cantonese.sort((a, b) => cantoneseScore(b) - cantoneseScore(a))[0] ?? null;
-  }
-  const exact = voices.find((voice) => voice.lang.toLowerCase().replaceAll('_', '-') === want);
-  if (exact) return exact;
-  const prefix = want.split('-')[0] ?? want;
-  return voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix)) ?? null;
+  const cantonese = voices.filter(isCantoneseVoice);
+  if (cantonese.length > 0) return bestVoice(cantonese);
+  const other = voices.filter((voice) => !isMandarinVoice(voice));
+  return bestVoice(other.length > 0 ? other : voices);
 }
 
 export function prepareVoices(): void {
@@ -208,14 +213,13 @@ export function speakSequence(parts: SpeechPart[], onDone?: () => void): void {
   };
 
   try {
+    const voice = pickSharedVoice();
     spoken.forEach((part, index) => {
       const utterance = new SpeechSynthesisUtterance(part.text);
-      const chinese = part.lang.toLowerCase().startsWith('zh');
-      utterance.lang = chinese ? CANTONESE_LANG : part.lang;
-      utterance.rate = part.rate ?? (chinese ? CANTONESE_RATE : 0.84);
-      utterance.pitch = part.pitch ?? (chinese ? CANTONESE_PITCH : 1.06);
+      utterance.lang = voice?.lang || CANTONESE_LANG;
+      utterance.rate = part.rate ?? CANTONESE_RATE;
+      utterance.pitch = part.pitch ?? CANTONESE_PITCH;
       utterance.volume = 1;
-      const voice = pickVoice(utterance.lang);
       if (voice) utterance.voice = voice;
       utterance.onstart = () => {
         if (token !== generation) return;

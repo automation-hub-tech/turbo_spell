@@ -87,7 +87,7 @@ export const SEED_WORDS: Word[] = [
     display: 'Eye',
     chinese: '眼睛',
     ...body,
-    tip: 'eye 係個好熟嘅字，成個字一齊讀。',
+    tip: 'eye 係個好熟嘅字。成個字一齊讀就得。',
     phonics: [['eye', 'eye']],
   }),
   word({
@@ -177,7 +177,7 @@ export const SEED_WORDS: Word[] = [
     display: 'Knee',
     chinese: '膝蓋',
     ...body,
-    tip: '開頭個 k 唔出聲。',
+    tip: '開頭嗰個 k 唔出聲。',
     phonics: [
       ['k', '', 'silent'],
       ['n', 'nnn'],

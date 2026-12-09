@@ -109,11 +109,19 @@ function alignSeedCopy(word: Word): Word {
       next = { ...next, display, plural: dropPlural ? undefined : next.plural };
     }
   }
-  if (next.tip === 'eye 是常見字，整顆字一起讀。' || next.tip === 'eye 係常見字，成個字一齊讀。') {
-    next = { ...next, tip: 'eye 係個好熟嘅字，成個字一齊讀。' };
+  if (
+    next.tip === 'eye 是常見字，整顆字一起讀。' ||
+    next.tip === 'eye 係常見字，成個字一齊讀。' ||
+    next.tip === 'eye 係個好熟嘅字，成個字一齊讀。'
+  ) {
+    next = { ...next, tip: 'eye 係個好熟嘅字。成個字一齊讀就得。' };
   }
-  if (next.tip === '開頭的 k 不發音。' || next.tip === '開頭個 k 唔發音。') {
-    next = { ...next, tip: '開頭個 k 唔出聲。' };
+  if (
+    next.tip === '開頭的 k 不發音。' ||
+    next.tip === '開頭個 k 唔發音。' ||
+    next.tip === '開頭個 k 唔出聲。'
+  ) {
+    next = { ...next, tip: '開頭嗰個 k 唔出聲。' };
   }
   return next;
 }
