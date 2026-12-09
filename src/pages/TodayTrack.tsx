@@ -42,14 +42,13 @@ export function TodayTrack({
     setLetterOn(null);
   };
 
-  const speakEnglish = (andTip: boolean) => {
+  const speakEnglish = () => {
     setBusy('word');
     setHighlight('blend');
-    const parts: SpeechPart[] = [
-      { text: word.english, lang: 'en-US', rate: 0.84, onStart: () => setHighlight('blend') },
-    ];
-    if (andTip && word.tip) parts.push(...mixedSpeech(word.tip));
-    speakSequence(parts, finishSpeech);
+    speakSequence(
+      [{ text: word.english, lang: 'en-US', rate: 0.84, onStart: () => setHighlight('blend') }],
+      finishSpeech,
+    );
   };
 
   const speakChunk = (index: number) => {
@@ -176,7 +175,7 @@ export function TodayTrack({
           </button>
         ))}
       </p>
-      <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={() => speakEnglish(false)} />
+      <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={speakEnglish} />
       <div className="row-controls" data-testid="row-controls">
         <button
           className="btn btn-green btn-xl"
@@ -212,7 +211,7 @@ export function TodayTrack({
         </button>
       )}
       <div className="actions">
-        <button className="btn btn-yellow btn-xl" type="button" onClick={() => speakEnglish(true)} disabled={busy === 'word'}>
+        <button className="btn btn-yellow btn-xl" type="button" onClick={speakEnglish} disabled={busy === 'word'} data-testid="read-word">
           {busy === 'word' ? '朗讀中…' : '朗讀單字'}
         </button>
         <button className="btn btn-red btn-xl" type="button" onClick={onStartSpell}>
