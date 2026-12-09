@@ -279,7 +279,7 @@ function WordBank() {
                 <div>
                   <strong>{word.display}</strong>
                   <span>
-                    {word.chinese} · {word.category} · 拼 {word.english}
+                    {word.chinese} · {word.category} · {word.english}
                   </span>
                 </div>
                 <div className="row-actions">
