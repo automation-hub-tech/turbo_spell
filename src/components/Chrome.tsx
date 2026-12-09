@@ -17,7 +17,7 @@ export function AppHeader({ who }: { who?: ChildId | 'admin' }) {
           <TurboMark />
           <span className="brand-text">
             <span className="brand-en">Turbo Spell</span>
-            <span className="brand-zh">極速拼字王</span>
+            <span className="brand-zh">極速拼字王 (Testing)</span>
           </span>
         </Link>
         <div className="top-actions">
