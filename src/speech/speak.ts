@@ -7,40 +7,13 @@ export type SpeechPart = {
 };
 
 /**
- * Alphabet names for one letter, a to z. A lone "H" must not come out as "capital H".
- * A is the name ay. The short sound ah belongs to phonics, not to these names.
+ * One alphabet letter, a to z, as the character itself. Speech says the ABC
+ * name from "A", not a phonics spelling such as ay, ah, or aitch.
  */
-const LETTER_NAMES: Record<string, string> = {
-  a: 'ay',
-  b: 'bee',
-  c: 'see',
-  d: 'dee',
-  e: 'ee',
-  f: 'eff',
-  g: 'jee',
-  h: 'aitch',
-  i: 'eye',
-  j: 'jay',
-  k: 'kay',
-  l: 'ell',
-  m: 'em',
-  n: 'en',
-  o: 'oh',
-  p: 'pee',
-  q: 'cue',
-  r: 'ar',
-  s: 'ess',
-  t: 'tee',
-  u: 'you',
-  v: 'vee',
-  w: 'double you',
-  x: 'ex',
-  y: 'why',
-  z: 'zee',
-};
-
 export function letterName(letter: string): string {
-  return LETTER_NAMES[letter.toLowerCase()] ?? letter.toLowerCase();
+  const character = letter.trim().toLowerCase();
+  if (character.length === 1 && character >= 'a' && character <= 'z') return character.toUpperCase();
+  return character;
 }
 
 /**

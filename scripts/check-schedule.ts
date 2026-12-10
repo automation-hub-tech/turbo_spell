@@ -24,12 +24,15 @@ assert.equal(before?.id, 'hand');
 assert.ok(SEED_WORDS.length >= 28, `expected several weeks of words, got ${SEED_WORDS.length}`);
 assert.equal(SEED_WORDS[0]?.category, '身體部位');
 
-assert.equal(letterName('a'), 'ay');
-assert.equal(letterName('b'), 'bee');
-assert.equal(letterName('h'), 'aitch');
-assert.equal(letterName('z'), 'zee');
+assert.equal(letterName('a'), 'A');
+assert.equal(letterName('h'), 'H');
+assert.equal(letterName('e'), 'E');
+assert.equal(letterName('d'), 'D');
+assert.equal(letterName('z'), 'Z');
 assert.equal(letterName('a').includes('capital'), false);
+assert.notEqual(letterName('a'), 'ay');
 assert.notEqual(letterName('a'), SHORT_A_SOUND);
+assert.notEqual(letterName('h'), 'aitch');
 for (const id of ['black', 'cat', 'rabbit', 'dad', 'bag']) {
   const item = SEED_WORDS.find((word) => word.id === id);
   const chunk = item?.phonics.find((part) => part.grapheme === 'a');
