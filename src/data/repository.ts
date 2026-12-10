@@ -6,16 +6,11 @@ import { SEED_WORDS } from './words';
 /**
  * Persistence port.
  *
- * This build uses localStorage. No Supabase MCP was connected, and the app
- * must not invent credentials or wait on a backend. `AppData` is the swap
- * contract: a later Supabase repository can load and save the same snapshot.
- *
- * Suggested tables when you do swap:
- * - spell_settings (coins_per_correct, date_overrides jsonb)
- * - spell_words (id, position, payload jsonb)
- * - spell_desserts (id, payload jsonb)
- * - spell_children (id, coins, word_progress jsonb, daily_completions jsonb)
- * - spell_redemptions (id, child_id, payload jsonb)
+ * localStorage is always written, and it is the copy used when Supabase is
+ * not configured or the family table is missing. When the Pages build has
+ * the anon key, `familyCloud` also loads and saves this same snapshot as
+ * one `spell_family` row: both children's coins, each child's progress, and
+ * the admin word list.
  */
 export interface SpellRepository {
   load(): AppData;

@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { pullFamily, pushFamily, readCloudConfig } from '../data/familyCloud';
 import { normalizeAppData, STORAGE_KEY, emptyChild, newId, spellRepository } from '../data/repository';
 import { SCHEDULE_START, hkToday, isIsoDate, wordForDate } from '../data/schedule';
 import type { AppData, ChildId, Dessert, Word, WordStatus } from '../types';
@@ -58,10 +59,16 @@ function withStatus(data: AppData, childId: ChildId, wordId: string, status: Wor
   };
 }
 
+function snapshotKey(data: AppData): string {
+  return JSON.stringify(data);
+}
+
 export function SpellProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(() => spellRepository.load());
   const dataRef = useRef(data);
   dataRef.current = data;
+  const cloudReady = useRef(false);
+  const lastCloudKey = useRef('');
   const [today, setToday] = useState(() => hkToday());
 
   const commit = (next: AppData) => {
@@ -71,7 +78,59 @@ export function SpellProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     spellRepository.save(data);
+    const config = readCloudConfig();
+    if (!config || !cloudReady.current) return;
+    const key = snapshotKey(data);
+    if (key === lastCloudKey.current) return;
+    const handle = window.setTimeout(() => {
+      void pushFamily(config, data).then((ok) => {
+        if (ok) lastCloudKey.current = key;
+      });
+    }, 400);
+    return () => window.clearTimeout(handle);
   }, [data]);
+
+  useEffect(() => {
+    const config = readCloudConfig();
+    if (!config) return;
+    let cancelled = false;
+    const sync = async () => {
+      const result = await pullFamily(config);
+      if (cancelled) return;
+      if (result.kind === 'unavailable') return;
+      if (result.kind === 'empty') {
+        cloudReady.current = true;
+        const current = dataRef.current;
+        const ok = await pushFamily(config, current);
+        if (ok) lastCloudKey.current = snapshotKey(current);
+        return;
+      }
+      if (result.kind !== 'data') return;
+      const remoteKey = snapshotKey(result.data);
+      const localKey = snapshotKey(dataRef.current);
+      const localIsDirty = cloudReady.current && localKey !== lastCloudKey.current;
+      if (localIsDirty) {
+        const ok = await pushFamily(config, dataRef.current);
+        if (ok) lastCloudKey.current = localKey;
+        return;
+      }
+      lastCloudKey.current = remoteKey;
+      cloudReady.current = true;
+      if (remoteKey !== localKey) {
+        dataRef.current = result.data;
+        setData(result.data);
+      }
+    };
+    void sync();
+    const timer = window.setInterval(() => void sync(), 15_000);
+    const onFocus = () => void sync();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

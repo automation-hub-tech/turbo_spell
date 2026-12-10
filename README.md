@@ -22,11 +22,11 @@ Direct URLs work in `npm run dev` and `npm run preview` (Vite SPA fallback). The
 
 ## Persistence
 
-Progress is stored in this browser under `localStorage` key `turbo-spell.v1`. No Supabase project was connected, so the app does not invent credentials or wait on a backend.
+There is no password. The GitHub Pages build passes repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` into Vite as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Only the anon key is used.
 
-`AppData` in `src/types.ts` is the snapshot a later Supabase repository can load and save. The port is `SpellRepository` in `src/data/repository.ts`.
+That build loads and saves one family row in `public.spell_family` (see `supabase/spell_family.sql`). The row holds both children's coin balances, each child's progress and redemptions, and the admin word list. Coins are still awarded only for the first clean spelling of a day. Day 1 stays 2026-12-09.
 
-Saved per child: coin balance, daily completion, remembered / needs-practice lists, and dessert redemptions. Admin settings (coin reward, word bank order, date overrides, desserts) live in the same snapshot.
+The same snapshot is always kept in this browser under `localStorage` key `turbo-spell.v1`. If the Supabase values are missing, or the table is not there yet, the app keeps using that local copy. `AppData` in `src/types.ts` is the snapshot. The local port is `SpellRepository` in `src/data/repository.ts`.
 
 ## Daily words
 
