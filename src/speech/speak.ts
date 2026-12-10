@@ -7,11 +7,11 @@ export type SpeechPart = {
 };
 
 /**
- * Letter names, not the characters. A lone "H" is spoken as "capital H".
- * These words are the names only: aitch, ay, en, dee.
+ * Spoken forms for one letter. A lone "H" must not come out as "capital H".
+ * A is the short sound ah. The other letters are names: aitch, ee, en, dee.
  */
 const LETTER_NAMES: Record<string, string> = {
-  a: 'ay',
+  a: 'ah',
   b: 'bee',
   c: 'see',
   d: 'dee',
@@ -44,14 +44,15 @@ export function letterName(letter: string): string {
 }
 
 /**
- * Short a, as in apple (/æ/). A lone "a" or "ay" is the letter name.
- * Only the single-letter phonics chunk uses this. Letter names stay in LETTER_NAMES.
+ * Short a is the default. Long a ("ay") is kept only when this chunk was
+ * stored that way because the word itself uses it, as in baby.
  */
 export const SHORT_A_SOUND = 'ah';
+export const LONG_A_SOUND = 'ay';
 
 export function phonicsVoice(grapheme: string, speak: string): string {
-  if (grapheme.trim().toLowerCase() === 'a') return SHORT_A_SOUND;
-  return speak;
+  if (grapheme.trim().toLowerCase() !== 'a') return speak;
+  return speak.trim().toLowerCase() === LONG_A_SOUND ? LONG_A_SOUND : SHORT_A_SOUND;
 }
 
 /** The word as the child sees it, without a plural note such as "Foot / Feet". */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { SCHEDULE_START, wordForDate } from '../src/data/schedule.ts';
 import { SEED_WORDS } from '../src/data/words.ts';
-import { SHORT_A_SOUND, letterName, phonicsVoice } from '../src/speech/speak.ts';
+import { LONG_A_SOUND, SHORT_A_SOUND, letterName, phonicsVoice } from '../src/speech/speak.ts';
 
 const first = wordForDate(SCHEDULE_START, SEED_WORDS, {});
 assert.equal(first?.id, 'hand');
@@ -24,14 +24,18 @@ assert.equal(before?.id, 'hand');
 assert.ok(SEED_WORDS.length >= 28, `expected several weeks of words, got ${SEED_WORDS.length}`);
 assert.equal(SEED_WORDS[0]?.category, '身體部位');
 
-assert.equal(letterName('a'), 'ay');
+assert.equal(letterName('a'), 'ah');
 assert.equal(letterName('h'), 'aitch');
-for (const id of ['black', 'cat', 'rabbit', 'dad', 'baby', 'bag']) {
+assert.equal(letterName('a').includes('capital'), false);
+for (const id of ['black', 'cat', 'rabbit', 'dad', 'bag']) {
   const item = SEED_WORDS.find((word) => word.id === id);
   const chunk = item?.phonics.find((part) => part.grapheme === 'a');
   assert.equal(chunk?.speak, SHORT_A_SOUND, `${id} short a`);
-  assert.equal(phonicsVoice('a', 'ay'), SHORT_A_SOUND);
-  assert.equal(phonicsVoice('and', 'and'), 'and');
 }
+const baby = SEED_WORDS.find((word) => word.id === 'baby');
+assert.equal(baby?.phonics.find((part) => part.grapheme === 'a')?.speak, LONG_A_SOUND);
+assert.equal(phonicsVoice('a', 'a'), SHORT_A_SOUND);
+assert.equal(phonicsVoice('a', 'ay'), LONG_A_SOUND);
+assert.equal(phonicsVoice('and', 'and'), 'and');
 
 console.log(`schedule ok: ${SCHEDULE_START} = ${first?.display} (${first?.chinese}), ${SEED_WORDS.length} words`);

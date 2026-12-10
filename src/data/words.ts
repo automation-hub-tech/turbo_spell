@@ -471,7 +471,7 @@ export const SEED_WORDS: Word[] = [
     ...family,
     phonics: [
       ['b', 'buh'],
-      ['a', 'ah'],
+      ['a', 'ay'],
       ['by', 'bee'],
     ],
   }),

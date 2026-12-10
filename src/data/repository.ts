@@ -122,8 +122,10 @@ function alignSeedCopy(word: Word): Word {
   ) {
     next = { ...next, tip: '開頭嗰個 k 唔出聲。' };
   }
+  const shortAWord = next.id === 'black' || next.id === 'cat' || next.id === 'rabbit' || next.id === 'dad' || next.id === 'bag';
   const phonics = next.phonics.map((chunk) => {
-    const speak = phonicsVoice(chunk.grapheme, chunk.speak);
+    const letterA = chunk.grapheme.trim().toLowerCase() === 'a';
+    const speak = letterA && next.id === 'baby' ? 'ay' : letterA && shortAWord ? 'ah' : phonicsVoice(chunk.grapheme, chunk.speak);
     return speak === chunk.speak ? chunk : { ...chunk, speak };
   });
   if (phonics.some((chunk, index) => chunk !== next.phonics[index])) {
