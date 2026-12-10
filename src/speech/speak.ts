@@ -7,11 +7,11 @@ export type SpeechPart = {
 };
 
 /**
- * Spoken forms for one letter. A lone "H" must not come out as "capital H".
- * A is the short sound ah. The other letters are names: aitch, ee, en, dee.
+ * Alphabet names for one letter, a to z. A lone "H" must not come out as "capital H".
+ * A is the name ay. The short sound ah belongs to phonics, not to these names.
  */
 const LETTER_NAMES: Record<string, string> = {
-  a: 'ah',
+  a: 'ay',
   b: 'bee',
   c: 'see',
   d: 'dee',
