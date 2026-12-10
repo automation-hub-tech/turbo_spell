@@ -24,9 +24,11 @@ Direct URLs work in `npm run dev` and `npm run preview` (Vite SPA fallback). The
 
 There is no password. The GitHub Pages build passes repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` into Vite as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Only the anon key is used.
 
-That build loads and saves one family row in `public.spell_family` (see `supabase/spell_family.sql`). The row holds both children's coin balances, each child's progress and redemptions, and the admin word list. Coins are still awarded only for the first clean spelling of a day. Day 1 stays 2026-12-09.
+That build loads and saves one family row in `public.spell_family` (see `supabase/spell_family.sql`). The row holds each child's progress and redemptions, and the admin word list. Darren and Jasper stay separate.
 
-The same snapshot is always kept in this browser under `localStorage` key `turbo-spell.v1`. If the Supabase values are missing, or the table is not there yet, the app keeps using that local copy. `AppData` in `src/types.ts` is the snapshot. The local port is `SpellRepository` in `src/data/repository.ts`.
+Coins live in `public.spell_coin_ledger` (see `supabase/spell_coin_ledger.sql`). Every increase and decrease is its own row, with the date. Completing a word on a clean first spelling writes a row. Buying something in the garage writes a row. A child's total is the sum of that child's rows. Day 1 stays 2026-12-09. Coins are still awarded only for the first clean spelling of a day.
+
+The same snapshot is always kept in this browser under `localStorage` key `turbo-spell.v1`, including the ledger rows. If the Supabase values are missing, or a table is not there yet, the app keeps using that local copy. `AppData` in `src/types.ts` is the snapshot. The local port is `SpellRepository` in `src/data/repository.ts`.
 
 ## Daily words
 

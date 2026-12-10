@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppHeader } from '../components/Chrome';
+import { CoinLedger } from '../components/CoinLedger';
 import { LogRedemption } from '../components/LogRedemption';
 import { useSpell } from '../context/SpellContext';
 import { wordsForStatus } from '../data/repository';
@@ -43,7 +44,7 @@ export function AdminPage() {
         {tab === 'words' && <WordBank />}
         {tab === 'racers' && <RacerDesk />}
         <p className="rule">
-          家長須知：金幣、單字進度、每日完成和兌換紀錄都保存在這部瀏覽器裡（localStorage）。清除網站資料或換瀏覽器會重來。沒有帳號密碼，也不會上傳。
+          家長須知：每個小朋友的金幣是自己每一次加減的總和。完成單字和兌換獎品都會記一筆。Darren 和 Jasper 分開計算。沒有帳號密碼。這部瀏覽器會留一份；金幣紀錄表準備好之後，同一筆也會記到 Supabase。
         </p>
       </main>
     </>
@@ -556,8 +557,11 @@ function RacerDesk() {
           return (
             <article key={id} className="racer-card">
               <h3 style={{ color: profile.color }}>{profile.name}</h3>
-              <p className="coin-hero-value">{child.coins}</p>
-              <p>金幣</p>
+              <p className="coin-hero-value" data-testid={`coin-total-${id}`}>
+                {child.coins}
+              </p>
+              <p>金幣（每次加減加埋）</p>
+              <CoinLedger entries={child.ledger} />
               <ul className="stat-list">
                 <li>已記住 {remembered.length}</li>
                 <li>需加強 {needs.length}</li>
@@ -614,7 +618,9 @@ function RacerDesk() {
               </div>
               {confirming === id ? (
                 <div className="confirm-box">
-                  <p>確定重置 {profile.name} 的金幣、單字進度和兌換紀錄？</p>
+                  <p>
+                    確定重置 {profile.name} 的金幣、單字進度和兌換紀錄？金幣會記一筆扣到 0，之前的金幣紀錄會留低。
+                  </p>
                   <button
                     className="btn btn-red"
                     type="button"

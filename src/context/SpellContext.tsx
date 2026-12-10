@@ -7,10 +7,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { insertCoinLedger, pullCoinLedger } from '../data/coinLedgerCloud';
+import { appendEntry, ledgerSum, reconcileLedger, type TaggedEntry } from '../data/coinLedger';
 import { pullFamily, pushFamily, readCloudConfig } from '../data/familyCloud';
 import { normalizeAppData, STORAGE_KEY, emptyChild, newId, spellRepository } from '../data/repository';
 import { SCHEDULE_START, hkToday, isIsoDate, wordForDate } from '../data/schedule';
-import type { AppData, ChildId, Dessert, Word, WordStatus } from '../types';
+import { CHILD_IDS, type AppData, type ChildId, type ChildState, type Dessert, type Word, type WordStatus } from '../types';
 
 export type AwardResult =
   | { type: 'awarded'; coinsWon: number; total: number }
@@ -69,6 +71,8 @@ export function SpellProvider({ children }: { children: ReactNode }) {
   dataRef.current = data;
   const cloudReady = useRef(false);
   const lastCloudKey = useRef('');
+  const ledgerReady = useRef(false);
+  const sentLedger = useRef(new Set<string>());
   const [today, setToday] = useState(() => hkToday());
 
   const commit = (next: AppData) => {
@@ -79,15 +83,41 @@ export function SpellProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     spellRepository.save(data);
     const config = readCloudConfig();
-    if (!config || !cloudReady.current) return;
-    const key = snapshotKey(data);
-    if (key === lastCloudKey.current) return;
-    const handle = window.setTimeout(() => {
-      void pushFamily(config, data).then((ok) => {
-        if (ok) lastCloudKey.current = key;
-      });
-    }, 400);
-    return () => window.clearTimeout(handle);
+    if (!config) return;
+    const timers: number[] = [];
+    if (cloudReady.current) {
+      const key = snapshotKey(data);
+      if (key !== lastCloudKey.current) {
+        timers.push(
+          window.setTimeout(() => {
+            void pushFamily(config, data).then((ok) => {
+              if (ok) lastCloudKey.current = key;
+            });
+          }, 400),
+        );
+      }
+    }
+    if (ledgerReady.current) {
+      const pending: TaggedEntry[] = [];
+      for (const childId of CHILD_IDS) {
+        for (const entry of data.children[childId].ledger) {
+          if (!sentLedger.current.has(entry.id)) pending.push({ childId, entry });
+        }
+      }
+      if (pending.length > 0) {
+        timers.push(
+          window.setTimeout(() => {
+            void insertCoinLedger(config, pending).then((ok) => {
+              if (!ok) return;
+              for (const item of pending) sentLedger.current.add(item.entry.id);
+            });
+          }, 300),
+        );
+      }
+    }
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
   }, [data]);
 
   useEffect(() => {
@@ -120,6 +150,53 @@ export function SpellProvider({ children }: { children: ReactNode }) {
         dataRef.current = result.data;
         setData(result.data);
       }
+    };
+    void sync();
+    const timer = window.setInterval(() => void sync(), 15_000);
+    const onFocus = () => void sync();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+
+  useEffect(() => {
+    const config = readCloudConfig();
+    if (!config) return;
+    let cancelled = false;
+    const sync = async () => {
+      const result = await pullCoinLedger(config);
+      if (cancelled) return;
+      if (result.kind === 'unavailable') {
+        ledgerReady.current = false;
+        return;
+      }
+      ledgerReady.current = true;
+      const remote = result.kind === 'rows' ? result.rows : [];
+      for (const row of remote) sentLedger.current.add(row.entry.id);
+      const prev = dataRef.current;
+      const children = { ...prev.children };
+      let changed = false;
+      const pending: TaggedEntry[] = [];
+      for (const childId of CHILD_IDS) {
+        const remoteEntries = remote.filter((row) => row.childId === childId).map((row) => row.entry);
+        const ledger = reconcileLedger(children[childId].ledger, remoteEntries);
+        const coins = ledgerSum(ledger);
+        if (JSON.stringify(ledger) !== JSON.stringify(children[childId].ledger) || coins !== children[childId].coins) {
+          children[childId] = { ...children[childId], ledger, coins };
+          changed = true;
+        }
+        for (const entry of ledger) {
+          if (!sentLedger.current.has(entry.id)) pending.push({ childId, entry });
+        }
+      }
+      if (changed) commit({ ...prev, children });
+      if (pending.length === 0) return;
+      const ok = await insertCoinLedger(config, pending);
+      if (!ok || cancelled) return;
+      for (const item of pending) sentLedger.current.add(item.entry.id);
     };
     void sync();
     const timer = window.setInterval(() => void sync(), 15_000);
@@ -179,33 +256,43 @@ export function SpellProvider({ children }: { children: ReactNode }) {
           return { type: 'already', coinsWon: existing.coinsAwarded, total: child.coins };
         }
         const coinsWon = prev.settings.coinsPerCorrect;
-        const total = child.coins + coinsWon;
         const completedAt = new Date().toISOString();
-        commit({
-          ...prev,
-          children: {
-            ...prev.children,
-            [childId]: {
-              ...child,
-              coins: total,
-              dailyCompletions: {
-                ...child.dailyCompletions,
-                [target]: {
-                  wordId,
-                  rewarded: true,
-                  coinsAwarded: coinsWon,
-                  clean: true,
-                  completedAt,
-                },
-              },
-              wordProgress: {
-                ...child.wordProgress,
-                [wordId]: { status: 'remembered', updatedAt: completedAt },
-              },
+        const word = prev.settings.words.find((item) => item.id === wordId);
+        let nextChild: ChildState = {
+          ...child,
+          dailyCompletions: {
+            ...child.dailyCompletions,
+            [target]: {
+              wordId,
+              rewarded: true,
+              coinsAwarded: coinsWon,
+              clean: true,
+              completedAt,
             },
           },
+          wordProgress: {
+            ...child.wordProgress,
+            [wordId]: { status: 'remembered', updatedAt: completedAt },
+          },
+        };
+        if (coinsWon > 0) {
+          nextChild = appendEntry(nextChild, {
+            id: newId('coin'),
+            amount: coinsWon,
+            happenedAt: completedAt,
+            kind: 'word',
+            wordId,
+            wordDisplay: word?.display || wordId,
+            day: target,
+          });
+        } else {
+          nextChild = { ...nextChild, coins: ledgerSum(nextChild.ledger) };
+        }
+        commit({
+          ...prev,
+          children: { ...prev.children, [childId]: nextChild },
         });
-        return { type: 'awarded', coinsWon, total };
+        return { type: 'awarded', coinsWon, total: nextChild.coins };
       },
       markRemembered(childId, wordId) {
         commit(withStatus(dataRef.current, childId, wordId, 'remembered'));
@@ -221,29 +308,38 @@ export function SpellProvider({ children }: { children: ReactNode }) {
         if (child.coins < dessert.price) {
           return { ok: false, reason: `還差 ${dessert.price - child.coins} 個金幣。` };
         }
-        const total = child.coins - dessert.price;
+        const at = new Date().toISOString();
+        let nextChild: ChildState = {
+          ...child,
+          redemptions: [
+            {
+              id: newId('redeem'),
+              dessertId: dessert.id,
+              nameZh: dessert.nameZh,
+              nameEn: dessert.nameEn,
+              price: dessert.price,
+              at,
+            },
+            ...child.redemptions,
+          ],
+        };
+        if (dessert.price > 0) {
+          nextChild = appendEntry(nextChild, {
+            id: newId('coin'),
+            amount: -dessert.price,
+            happenedAt: at,
+            kind: 'garage',
+            note: dessert.nameZh,
+            day: hkToday(new Date(at)),
+          });
+        } else {
+          nextChild = { ...nextChild, coins: ledgerSum(nextChild.ledger) };
+        }
         commit({
           ...prev,
-          children: {
-            ...prev.children,
-            [childId]: {
-              ...child,
-              coins: total,
-              redemptions: [
-                {
-                  id: newId('redeem'),
-                  dessertId: dessert.id,
-                  nameZh: dessert.nameZh,
-                  nameEn: dessert.nameEn,
-                  price: dessert.price,
-                  at: new Date().toISOString(),
-                },
-                ...child.redemptions,
-              ],
-            },
-          },
+          children: { ...prev.children, [childId]: nextChild },
         });
-        return { ok: true, nameZh: dessert.nameZh, nameEn: dessert.nameEn, price: dessert.price, total };
+        return { ok: true, nameZh: dessert.nameZh, nameEn: dessert.nameEn, price: dessert.price, total: nextChild.coins };
       },
       logRedemption(childId, name, cost, atIso) {
         const trimmed = name.trim().slice(0, 40);
@@ -254,27 +350,36 @@ export function SpellProvider({ children }: { children: ReactNode }) {
         const prev = dataRef.current;
         const child = prev.children[childId];
         if (child.coins < cost) return `金幣唔夠呀，仲差 ${cost - child.coins} 個。`;
-        const total = child.coins - cost;
+        const atIsoValue = at.toISOString();
+        let nextChild: ChildState = {
+          ...child,
+          redemptions: [
+            {
+              id: newId('redeem'),
+              dessertId: 'reward',
+              nameZh: trimmed,
+              nameEn: '',
+              price: cost,
+              at: atIsoValue,
+            },
+            ...child.redemptions,
+          ],
+        };
+        if (cost > 0) {
+          nextChild = appendEntry(nextChild, {
+            id: newId('coin'),
+            amount: -cost,
+            happenedAt: atIsoValue,
+            kind: 'garage',
+            note: trimmed,
+            day: hkToday(at),
+          });
+        } else {
+          nextChild = { ...nextChild, coins: ledgerSum(nextChild.ledger) };
+        }
         commit({
           ...prev,
-          children: {
-            ...prev.children,
-            [childId]: {
-              ...child,
-              coins: total,
-              redemptions: [
-                {
-                  id: newId('redeem'),
-                  dessertId: 'reward',
-                  nameZh: trimmed,
-                  nameEn: '',
-                  price: cost,
-                  at: at.toISOString(),
-                },
-                ...child.redemptions,
-              ],
-            },
-          },
+          children: { ...prev.children, [childId]: nextChild },
         });
         return null;
       },
@@ -345,18 +450,43 @@ export function SpellProvider({ children }: { children: ReactNode }) {
       adjustCoins(childId, delta) {
         const prev = dataRef.current;
         const child = prev.children[childId];
-        const coins = Math.max(0, child.coins + Math.round(delta));
+        const applied = Math.max(0, child.coins + Math.round(delta)) - child.coins;
+        if (applied === 0) return child.coins;
+        const now = new Date();
+        const nextChild = appendEntry(child, {
+          id: newId('coin'),
+          amount: applied,
+          happenedAt: now.toISOString(),
+          kind: 'adjust',
+          note: '家長調整',
+          day: hkToday(now),
+        });
         commit({
           ...prev,
-          children: { ...prev.children, [childId]: { ...child, coins } },
+          children: { ...prev.children, [childId]: nextChild },
         });
-        return coins;
+        return nextChild.coins;
       },
       resetChild(childId) {
         const prev = dataRef.current;
+        const child = prev.children[childId];
+        const sum = ledgerSum(child.ledger);
+        let nextChild = emptyChild();
+        nextChild = { ...nextChild, ledger: child.ledger, coins: sum };
+        if (sum !== 0) {
+          const now = new Date();
+          nextChild = appendEntry(nextChild, {
+            id: newId('coin'),
+            amount: -sum,
+            happenedAt: now.toISOString(),
+            kind: 'reset',
+            note: '重置',
+            day: hkToday(now),
+          });
+        }
         commit({
           ...prev,
-          children: { ...prev.children, [childId]: emptyChild() },
+          children: { ...prev.children, [childId]: nextChild },
         });
       },
     };

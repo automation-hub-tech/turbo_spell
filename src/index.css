@@ -639,6 +639,30 @@ input::placeholder { color: #8a7560; opacity: 1; }
 .row-actions .btn { min-height: 48px; padding: 8px 10px; box-shadow: 3px 3px 0 var(--ink); }
 .phonics-editor { border: 3px solid var(--ink); border-radius: 16px; margin: 8px 0; }
 .stat-list { padding-left: 1.1rem; font-size: 1.1rem; }
+.ledger {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  max-height: 240px;
+  overflow: auto;
+  display: grid;
+  gap: 6px;
+}
+.ledger li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "when amount"
+    "what amount";
+  gap: 2px 8px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.ledger time { grid-area: when; font-size: 0.95rem; }
+.ledger span { grid-area: what; font-size: 0.95rem; overflow-wrap: anywhere; }
+.ledger strong { grid-area: amount; font-size: 1.15rem; text-align: right; align-self: center; }
 
 .celebration {
   position: fixed;

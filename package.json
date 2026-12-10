@@ -10,7 +10,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
     "typecheck": "tsc -b --pretty false",
     "check:schedule": "node --experimental-strip-types scripts/check-schedule.ts",
-    "check:cloud": "node --experimental-strip-types scripts/check-family-cloud.ts"
+    "check:cloud": "node --experimental-strip-types scripts/check-family-cloud.ts",
+    "check:ledger": "node --experimental-strip-types scripts/check-ledger.ts"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.1",

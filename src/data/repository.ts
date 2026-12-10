@@ -1,5 +1,6 @@
 import type { AppData, ChildId, ChildState, Dessert, PhonicsChunk, Word } from '../types';
 import { CHILD_IDS } from '../types';
+import { ledgerSum, sanitizeLedger } from './coinLedger';
 import { SEED_DESSERTS } from './desserts';
 import { SEED_WORDS } from './words';
 
@@ -9,8 +10,9 @@ import { SEED_WORDS } from './words';
  * localStorage is always written, and it is the copy used when Supabase is
  * not configured or the family table is missing. When the Pages build has
  * the anon key, `familyCloud` also loads and saves this same snapshot as
- * one `spell_family` row: both children's coins, each child's progress, and
- * the admin word list.
+ * one `spell_family` row: each child's progress, redemptions, and the admin
+ * word list. Coin totals are the sum of `spell_coin_ledger` rows. The number
+ * stored on a child is that sum, kept so a browser without the table still works.
  */
 export interface SpellRepository {
   load(): AppData;
@@ -22,6 +24,7 @@ export const STORAGE_KEY = 'turbo-spell.v1';
 export function emptyChild(): ChildState {
   return {
     coins: 0,
+    ledger: [],
     dailyCompletions: {},
     wordProgress: {},
     redemptions: [],
@@ -137,10 +140,10 @@ function sanitizeDessert(value: unknown): Dessert | null {
   };
 }
 
-function sanitizeChild(value: unknown): ChildState {
+function sanitizeChild(value: unknown, childId: ChildId): ChildState {
   const blank = emptyChild();
   if (!isRecord(value)) return blank;
-  const coins = clampInt(value.coins, 0, 0, 99999);
+  const legacyCoins = clampInt(value.coins, 0, 0, 99999);
   const dailyCompletions: ChildState['dailyCompletions'] = {};
   if (isRecord(value.dailyCompletions)) {
     for (const [date, entry] of Object.entries(value.dailyCompletions)) {
@@ -181,7 +184,8 @@ function sanitizeChild(value: unknown): ChildState {
       });
     }
   }
-  return { coins, dailyCompletions, wordProgress, redemptions };
+  const ledger = sanitizeLedger(value.ledger, childId, legacyCoins);
+  return { coins: ledgerSum(ledger), ledger, dailyCompletions, wordProgress, redemptions };
 }
 
 export function normalizeAppData(value: unknown): AppData {
@@ -205,7 +209,7 @@ export function normalizeAppData(value: unknown): AppData {
   const childrenRaw = isRecord(value.children) ? value.children : {};
   const children = {} as AppData['children'];
   for (const id of CHILD_IDS) {
-    children[id] = sanitizeChild(childrenRaw[id]);
+    children[id] = sanitizeChild(childrenRaw[id], id);
   }
   return {
     version: 1,

@@ -1,3 +1,4 @@
+import { CoinLedger } from '../components/CoinLedger';
 import { CoinIcon } from '../components/Graphics';
 import { LogRedemption } from '../components/LogRedemption';
 import { useSpell } from '../context/SpellContext';
@@ -28,6 +29,8 @@ export function Garage({
           <p className="coin-hero-value">{child.coins}</p>
         </div>
       </div>
+      <h3>金幣紀錄</h3>
+      <CoinLedger entries={child.ledger} />
       <p className="rule">
         已記住：有一次完全沒有用提示就拼對。未記住：拼錯，或要用提示才拼對。練習模式不會再加金幣。
       </p>

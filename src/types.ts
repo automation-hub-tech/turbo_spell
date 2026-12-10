@@ -56,8 +56,27 @@ export type DailyCompletion = {
   completedAt: string;
 };
 
+/** One increase or decrease. `coins` on a child is the sum of these rows. */
+export type CoinKind = 'word' | 'garage' | 'adjust' | 'opening' | 'reset';
+
+export type CoinEntry = {
+  id: string;
+  /** Positive adds coins. Negative spends them. Never zero. */
+  amount: number;
+  /** ISO timestamp. Display in Asia/Hong_Kong. */
+  happenedAt: string;
+  kind: CoinKind;
+  wordId?: string;
+  wordDisplay?: string;
+  note?: string;
+  /** Hong Kong calendar date YYYY-MM-DD. */
+  day?: string;
+};
+
 export type ChildState = {
+  /** Sum of `ledger`. Not an independent balance. */
   coins: number;
+  ledger: CoinEntry[];
   dailyCompletions: Record<string, DailyCompletion>;
   wordProgress: Record<string, WordProgress>;
   redemptions: Redemption[];
