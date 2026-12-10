@@ -1,0 +1,212 @@
+import { useEffect, useState } from 'react';
+import { PhonicsBar } from '../components/Chrome';
+import { WordArt } from '../components/Illustrations';
+import { CATEGORY_COLORS } from '../data/words';
+import { cantonese, letterName, phonicsVoice, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
+import type { Word } from '../types';
+
+export function TodayTrack({
+  word,
+  dateLabel,
+  completed,
+  onStartSpell,
+}: {
+  word: Word | null;
+  dateLabel: string;
+  completed: boolean;
+  onStartSpell: () => void;
+}) {
+  const [highlight, setHighlight] = useState<number | 'blend' | null>(null);
+  const [letterOn, setLetterOn] = useState<number | 'word' | null>(null);
+  const [busy, setBusy] = useState<'word' | 'phonics' | 'letters' | null>(null);
+
+  useEffect(() => {
+    setHighlight(null);
+    setLetterOn(null);
+    setBusy(null);
+    return () => stopSpeech();
+  }, [word?.id]);
+
+  if (!word) {
+    return (
+      <section className="panel">
+        <h2>今日單字賽道</h2>
+        <p className="empty">單字庫是空的。請家長到維修站加單字。</p>
+      </section>
+    );
+  }
+
+  const finishSpeech = () => {
+    setBusy(null);
+    setHighlight(null);
+    setLetterOn(null);
+  };
+
+  const speakEnglish = () => {
+    setBusy('word');
+    setHighlight('blend');
+    speakSequence(
+      [{ text: word.english, lang: 'en-US', rate: 0.84, onStart: () => setHighlight('blend') }],
+      finishSpeech,
+    );
+  };
+
+  const speakChunk = (index: number) => {
+    const chunk = word.phonics[index];
+    if (!chunk) return;
+    setBusy('phonics');
+    setHighlight(index);
+    if (chunk.silent || !chunk.speak.trim()) {
+      speakSequence([cantonese('呢個字母唔出聲。', () => setHighlight(index))], finishSpeech);
+      return;
+    }
+    speakSequence(
+      [{ text: phonicsVoice(chunk.grapheme, chunk.speak), lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) }],
+      finishSpeech,
+    );
+  };
+
+  const speakPhonics = () => {
+    const parts: { text: string; lang: string; rate: number; onStart: () => void }[] = [];
+    word.phonics.forEach((chunk, index) => {
+      if (chunk.silent || !chunk.speak.trim()) return;
+      parts.push({
+        text: phonicsVoice(chunk.grapheme, chunk.speak),
+        lang: 'en-US',
+        rate: 0.74,
+        onStart: () => setHighlight(index),
+      });
+    });
+    parts.push({
+      text: word.english,
+      lang: 'en-US',
+      rate: 0.86,
+      onStart: () => setHighlight('blend'),
+    });
+    setBusy('phonics');
+    speakSequence(parts, finishSpeech);
+  };
+
+  const speakOneLetter = (index: number) => {
+    const letter = word.english[index];
+    if (!letter) return;
+    setBusy('letters');
+    setHighlight(null);
+    setLetterOn(index);
+    speakSequence(
+      [
+        {
+          text: letterName(letter),
+          lang: 'en-US',
+          rate: 0.86,
+          onStart: () => {
+            setHighlight(null);
+            setLetterOn(index);
+          },
+        },
+      ],
+      finishSpeech,
+    );
+  };
+
+  const speakLetters = () => {
+    const letters = word.english.split('');
+    const parts: SpeechPart[] = letters.map((letter, index) => ({
+      text: letterName(letter),
+      lang: 'en-US',
+      rate: 0.86,
+      onStart: () => {
+        setHighlight(null);
+        setLetterOn(index);
+      },
+    }));
+    parts.push({
+      text: spokenWord(word.display, word.english),
+      lang: 'en-US',
+      rate: 0.84,
+      onStart: () => {
+        setHighlight('blend');
+        setLetterOn('word');
+      },
+    });
+    setBusy('letters');
+    speakSequence(parts, finishSpeech);
+  };
+
+  return (
+    <section className="panel track-panel">
+      <p className="kicker">第一關</p>
+      <h2>今日單字賽道</h2>
+      <p className="today-summary" data-testid="today-summary">
+        {dateLabel} · {word.display} · {word.chinese}
+      </p>
+      {completed && <p className="tip">這一天已經完成，再拼不會再加金幣。</p>}
+      <div className="art-frame">
+        <WordArt illustration={word.illustration} title={`${word.chinese}的圖畫`} />
+      </div>
+      <p
+        className="category-chip"
+        style={{ background: CATEGORY_COLORS[word.category] ?? '#e7e5e4' }}
+      >
+        {word.category}
+        {word.categoryEn ? ` · ${word.categoryEn}` : ''}
+      </p>
+      <h3 className={letterOn === 'word' ? 'word-display on' : 'word-display'} data-testid="today-word">
+        <span className="word-en">{word.display}</span>
+        <span className="chinese-display">{word.chinese}</span>
+      </h3>
+      <p className="letter-row" data-testid="letter-row" aria-label={word.english}>
+        {word.english.split('').map((letter, index) => (
+          <button
+            key={`${letter}-${index}`}
+            type="button"
+            className={letterOn === index || letterOn === 'word' ? 'on' : ''}
+            data-testid={`letter-${index}`}
+            onClick={() => speakOneLetter(index)}
+            aria-label={`讀 ${letterName(letter)}`}
+          >
+            {letter}
+          </button>
+        ))}
+      </p>
+      <PhonicsBar word={word} highlight={highlight} onChunk={speakChunk} onBlend={speakEnglish} />
+      <div className="row-controls" data-testid="row-controls">
+        <button
+          className="btn btn-green btn-xl"
+          type="button"
+          onClick={speakLetters}
+          disabled={busy === 'letters'}
+          data-testid="spell-letters"
+        >
+          {busy === 'letters' ? '讀緊…' : '單個字母讀'}
+          <span>逐個字母 · {word.english.toUpperCase().split('').join(' ')}</span>
+        </button>
+        <button
+          className="btn btn-blue btn-xl"
+          type="button"
+          onClick={speakPhonics}
+          disabled={busy === 'phonics'}
+          data-testid="spell-phonics"
+        >
+          {busy === 'phonics' ? '拼讀中…' : '自然發音'}
+          <span>{word.phonics.map((chunk) => chunk.grapheme).join(' - ')}</span>
+        </button>
+      </div>
+      {word.plural && (
+        <p className="spell-target">
+          拼字目標（單數）：<strong>{word.english}</strong>
+          <span>複數 {word.plural}</span>
+        </p>
+      )}
+      {word.tip && <p className="tip">小提示：{word.tip}</p>}
+      <div className="actions">
+        <button className="btn btn-yellow btn-xl" type="button" onClick={speakEnglish} disabled={busy === 'word'} data-testid="read-word">
+          {busy === 'word' ? '朗讀中…' : '朗讀單字'}
+        </button>
+        <button className="btn btn-red btn-xl" type="button" onClick={onStartSpell}>
+          開始拼字大挑戰
+        </button>
+      </div>
+    </section>
+  );
+}
