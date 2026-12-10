@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PhonicsBar } from '../components/Chrome';
 import { WordArt } from '../components/Illustrations';
 import { CATEGORY_COLORS } from '../data/words';
-import { cantonese, letterName, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
+import { cantonese, letterName, phonicsVoice, speakSequence, spokenWord, stopSpeech, type SpeechPart } from '../speech/speak';
 import type { Word } from '../types';
 
 export function TodayTrack({
@@ -61,7 +61,7 @@ export function TodayTrack({
       return;
     }
     speakSequence(
-      [{ text: chunk.speak, lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) }],
+      [{ text: phonicsVoice(chunk.grapheme, chunk.speak), lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) }],
       finishSpeech,
     );
   };
@@ -71,7 +71,7 @@ export function TodayTrack({
     word.phonics.forEach((chunk, index) => {
       if (chunk.silent || !chunk.speak.trim()) return;
       parts.push({
-        text: chunk.speak,
+        text: phonicsVoice(chunk.grapheme, chunk.speak),
         lang: 'en-US',
         rate: 0.74,
         onStart: () => setHighlight(index),

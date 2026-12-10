@@ -287,7 +287,7 @@ export const SEED_WORDS: Word[] = [
     ...colors,
     phonics: [
       ['bl', 'bluh'],
-      ['a', 'a'],
+      ['a', 'ah'],
       ['ck', 'kuh'],
     ],
   }),
@@ -319,7 +319,7 @@ export const SEED_WORDS: Word[] = [
     ...animals,
     phonics: [
       ['c', 'kuh'],
-      ['a', 'a'],
+      ['a', 'ah'],
       ['t', 'tuh'],
     ],
   }),
@@ -363,7 +363,7 @@ export const SEED_WORDS: Word[] = [
     ...animals,
     phonics: [
       ['r', 'rrr'],
-      ['a', 'a'],
+      ['a', 'ah'],
       ['bbit', 'bit'],
     ],
   }),
@@ -438,7 +438,7 @@ export const SEED_WORDS: Word[] = [
     ...family,
     phonics: [
       ['d', 'duh'],
-      ['a', 'a'],
+      ['a', 'ah'],
       ['d', 'duh'],
     ],
   }),
@@ -471,7 +471,7 @@ export const SEED_WORDS: Word[] = [
     ...family,
     phonics: [
       ['b', 'buh'],
-      ['a', 'ay'],
+      ['a', 'ah'],
       ['by', 'bee'],
     ],
   }),
@@ -554,7 +554,7 @@ export const SEED_WORDS: Word[] = [
     ...classroom,
     phonics: [
       ['b', 'buh'],
-      ['a', 'a'],
+      ['a', 'ah'],
       ['g', 'guh'],
     ],
   }),

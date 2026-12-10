@@ -43,6 +43,17 @@ export function letterName(letter: string): string {
   return LETTER_NAMES[letter.toLowerCase()] ?? letter.toLowerCase();
 }
 
+/**
+ * Short a, as in apple (/æ/). A lone "a" or "ay" is the letter name.
+ * Only the single-letter phonics chunk uses this. Letter names stay in LETTER_NAMES.
+ */
+export const SHORT_A_SOUND = 'ah';
+
+export function phonicsVoice(grapheme: string, speak: string): string {
+  if (grapheme.trim().toLowerCase() === 'a') return SHORT_A_SOUND;
+  return speak;
+}
+
 /** The word as the child sees it, without a plural note such as "Foot / Feet". */
 export function spokenWord(display: string, english: string): string {
   const shown = display.split('/')[0]?.trim();

@@ -5,7 +5,7 @@ import { useSpell } from '../context/SpellContext';
 import { CATEGORY_COLORS } from '../data/words';
 import { dayLabel } from '../data/schedule';
 import { HINTED_REPLIES, RIGHT_REPLIES, WRONG_REPLIES, pickOne } from '../speech/replies';
-import { cantonese, mixedSpeech, speakSequence, stopSpeech } from '../speech/speak';
+import { cantonese, mixedSpeech, phonicsVoice, speakSequence, stopSpeech } from '../speech/speak';
 import { CHILDREN, type ChildId, type Word } from '../types';
 
 type Tile = { id: string; letter: string; distractor: boolean };
@@ -177,7 +177,12 @@ export function SpellingChallenge({
       const chunk = word.phonics[chunkIndex];
       speakSequence([
         cantonese('聽吓呢段先。'),
-        { text: chunk?.speak || word.english, lang: 'en-US', rate: 0.75, onStart: () => setHighlight(chunkIndex) },
+        {
+          text: chunk ? phonicsVoice(chunk.grapheme, chunk.speak) : word.english,
+          lang: 'en-US',
+          rate: 0.75,
+          onStart: () => setHighlight(chunkIndex),
+        },
       ]);
     } else {
       setBoard({ ...board, hinted: true, hintLevel: 3 });
@@ -200,7 +205,7 @@ export function SpellingChallenge({
       return;
     }
     speakSequence([
-      { text: chunk.speak, lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) },
+      { text: phonicsVoice(chunk.grapheme, chunk.speak), lang: 'en-US', rate: 0.72, onStart: () => setHighlight(index) },
     ]);
   };
 

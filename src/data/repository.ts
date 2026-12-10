@@ -1,6 +1,7 @@
 import type { AppData, ChildId, ChildState, Dessert, PhonicsChunk, Word } from '../types';
 import { CHILD_IDS } from '../types';
 import { ledgerSum, sanitizeLedger } from './coinLedger';
+import { phonicsVoice } from '../speech/speak';
 import { SEED_DESSERTS } from './desserts';
 import { SEED_WORDS } from './words';
 
@@ -120,6 +121,13 @@ function alignSeedCopy(word: Word): Word {
     next.tip === '開頭個 k 唔出聲。'
   ) {
     next = { ...next, tip: '開頭嗰個 k 唔出聲。' };
+  }
+  const phonics = next.phonics.map((chunk) => {
+    const speak = phonicsVoice(chunk.grapheme, chunk.speak);
+    return speak === chunk.speak ? chunk : { ...chunk, speak };
+  });
+  if (phonics.some((chunk, index) => chunk !== next.phonics[index])) {
+    next = { ...next, phonics };
   }
   return next;
 }
